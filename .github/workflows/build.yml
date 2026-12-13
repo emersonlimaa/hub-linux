@@ -1,0 +1,203 @@
+name: Build
+
+on:
+  push:
+    branches: [main]
+    tags: ["v*"]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+defaults:
+  run:
+    shell: bash
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.ref_type != 'tag' }}
+
+jobs:
+  python:
+    name: Python tests and package
+    runs-on: ubuntu-latest
+    container: ubuntu:26.04
+    timeout-minutes: 20
+    env:
+      DEBIAN_FRONTEND: noninteractive
+      GTK_A11Y: none
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Restore downloaded apt packages
+        uses: actions/cache@v6
+        with:
+          path: /var/cache/apt/archives/*.deb
+          key: apt-ubuntu-26.04-${{ hashFiles('.github/workflows/build.yml') }}
+
+      - name: Install GNOME libraries and Python packages
+        run: |
+          rm -f /etc/apt/apt.conf.d/docker-clean
+          apt-get update -q
+          apt-get install -y -q --no-install-recommends \
+            python3 python3-gi gir1.2-gtk-4.0 gir1.2-adw-1 gir1.2-gtk-3.0 python3-pil python3-cryptography \
+            python3-pytest python3-numpy python3-build python3-setuptools \
+            gsettings-desktop-schemas yaru-theme-gtk yaru-theme-gnome-shell git \
+            xvfb xauth dbus-daemon dbus-bin
+
+      - name: Install the Ubuntu Dock settings schema
+        working-directory: /tmp
+        run: |
+          apt-get download -q gnome-shell-ubuntu-extensions
+          dpkg-deb --fsys-tarfile gnome-shell-ubuntu-extensions_*.deb \
+            | tar -x -C / --wildcards './usr/share/glib-2.0/schemas/*.gschema.xml'
+          glib-compile-schemas /usr/share/glib-2.0/schemas
+
+      - name: Run the test suite as a regular user
+        run: |
+          chown -R ubuntu: .
+          runuser -u ubuntu -- xvfb-run -a dbus-run-session -- python3 -m pytest -q -p no:cacheprovider
+
+      - name: Build the sdist and the wheel
+        run: python3 -m build --no-isolation --outdir dist
+
+      - name: Upload the Python packages
+        uses: actions/upload-artifact@v7
+        with:
+          name: mylinux-python
+          path: dist/
+          if-no-files-found: error
+          retention-days: 30
+
+  android:
+    name: Android app
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    defaults:
+      run:
+        shell: bash
+        working-directory: android
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: "17"
+          cache: gradle
+
+      - name: Restore Robolectric runtime jars
+        uses: actions/cache@v6
+        with:
+          path: ~/.m2/repository/org/robolectric
+          key: robolectric-${{ hashFiles('android/app/build.gradle.kts') }}
+
+      - name: Install the Android platform and the server for the end-to-end tests
+        run: |
+          sdkmanager="$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager"
+          for package in "platforms;android-37.0" "build-tools;36.0.0"; do
+            if [ ! -d "$ANDROID_HOME/${package//;//}" ]; then
+              "$sdkmanager" --install "$package" > /dev/null
+            fi
+          done
+          if ! python3 -c 'import gi, cryptography, PIL' 2> /dev/null \
+            || [ ! -f /usr/share/glib-2.0/schemas/org.gnome.desktop.interface.gschema.xml ]; then
+            sudo apt-get update -q
+            sudo apt-get install -y -q --no-install-recommends \
+              python3-gi python3-cryptography python3-pil gsettings-desktop-schemas
+          fi
+
+      - name: Write the release signing key
+        env:
+          KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+        run: |
+          if [ -z "$KEYSTORE_BASE64" ] || [ -z "$KEYSTORE_PASSWORD" ] || [ -z "$KEY_ALIAS" ] || [ -z "$KEY_PASSWORD" ]; then
+            echo "::notice::No signing secrets: the APK is signed with this run's debug key"
+            exit 0
+          fi
+          mkdir -p "$HOME/.android"
+          keystore="$HOME/.android/mylinux-release.jks"
+          printf '%s' "$KEYSTORE_BASE64" | base64 --decode > "$keystore"
+          escape() { printf '%s' "${1//\\/\\\\}"; }
+          {
+            echo "storeFile=$(escape "$keystore")"
+            echo "storePassword=$(escape "$KEYSTORE_PASSWORD")"
+            echo "keyAlias=$(escape "$KEY_ALIAS")"
+            echo "keyPassword=$(escape "$KEY_PASSWORD")"
+          } > "$HOME/.android/mylinux-signing.properties"
+          chmod 600 "$keystore" "$HOME/.android/mylinux-signing.properties"
+
+      - name: Run the unit tests and build the release APK
+        run: >-
+          ./gradlew --no-daemon
+          -Dorg.gradle.jvmargs="-Xmx4g -XX:MaxMetaspaceSize=1g -Dfile.encoding=UTF-8"
+          -Dkotlin.compiler.execution.strategy=in-process
+          :app:testDebugUnitTest :app:assembleRelease
+
+      - name: Name the APK after its version
+        id: apk
+        run: |
+          outputs=app/build/outputs/apk/release
+          version=$(jq -r '.elements[0].versionName' "$outputs/output-metadata.json")
+          file=$(jq -r '.elements[0].outputFile' "$outputs/output-metadata.json")
+          mkdir -p dist
+          cp "$outputs/$file" "dist/mylinux-$version.apk"
+          echo "path=android/dist/mylinux-$version.apk" >> "$GITHUB_OUTPUT"
+
+      - name: Upload the test reports
+        if: failure()
+        uses: actions/upload-artifact@v7
+        with:
+          name: android-test-reports
+          path: android/app/build/reports/tests/
+          retention-days: 7
+
+      - name: Upload the APK
+        uses: actions/upload-artifact@v7
+        with:
+          path: ${{ steps.apk.outputs.path }}
+          archive: false
+          if-no-files-found: error
+          retention-days: 30
+
+  release:
+    name: GitHub release
+    if: github.ref_type == 'tag'
+    needs: [python, android]
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v8
+        with:
+          path: dist
+          merge-multiple: true
+
+      - name: Publish the release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ github.ref_name }}
+        run: |
+          version="${TAG#v}"
+          files=(
+            "$(find dist -type f -name "mylinux-$version.apk")"
+            "$(find dist -type f -name "mylinux-$version-py3-none-any.whl")"
+            "$(find dist -type f -name "mylinux-$version.tar.gz")"
+          )
+          for file in "${files[@]}"; do
+            if [ -z "$file" ]; then
+              echo "::error::The build of $TAG is missing a file: the tag must match the versions in pyproject.toml and android/app/build.gradle.kts"
+              find dist -type f
+              exit 1
+            fi
+          done
+          if gh release view "$TAG" --repo "$GITHUB_REPOSITORY" > /dev/null 2>&1; then
+            gh release upload "$TAG" "${files[@]}" --repo "$GITHUB_REPOSITORY" --clobber
+          else
+            gh release create "$TAG" "${files[@]}" --repo "$GITHUB_REPOSITORY" --title "MyLinux $version" --generate-notes --verify-tag
+          fi

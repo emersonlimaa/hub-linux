@@ -27,6 +27,7 @@ data/                   atalhos .desktop (MyLinux, Celular), o ícone do app e a
 tests/                  testes do Python (pytest)
 tools/                  scripts de instalação e ajudantes de desenvolvimento
 docs/                   guia de uso, integrações, arquitetura (em inglês e português)
+.github/workflows/      CI no GitHub Actions: testes, pacotes, APK e releases
 pyproject.toml          metadados do pacote; o extra `tuya` instala o tinytuya
 ```
 
@@ -338,6 +339,16 @@ Os testes de unidade usam o Robolectric. Alguns sobem o servidor Python de verda
 
 **Extensão do Shell:** `tools/headless-shell.sh start`, depois `eval "$(tools/headless-shell.sh env)"` e rode o
 `mylinux` ou os scripts `tools/test_*.py` lá dentro.
+
+**CI:** o `.github/workflows/build.yml` roda a cada push no `main`, a cada pull request, a cada tag `v*` e à mão. Um job
+roda a suíte do Python num contêiner do Ubuntu 26.04 (bibliotecas do GNOME 50, Xvfb, um usuário comum; as conferências
+da folha de estilo do Shell pelo St ficam de fora lá) e gera o sdist e o wheel; outro roda os testes de unidade do
+Android e gera o `mylinux-<versionName>.apk`. Numa tag, um terceiro job publica uma release no GitHub com o APK, o wheel
+e o sdist; a tag precisa bater com a versão do `pyproject.toml` e do `android/app/build.gradle.kts` (mantenha o
+`src/mylinux/__init__.py` igual). O APK sai assinado com a chave de release só quando os segredos do repositório
+`ANDROID_KEYSTORE_BASE64` (o arquivo do keystore em base64), `ANDROID_KEYSTORE_PASSWORD`, `ANDROID_KEY_ALIAS` e
+`ANDROID_KEY_PASSWORD` estão definidos: o job os grava em `~/.android/mylinux-signing.properties`. Sem eles, cada
+execução assina com uma chave de depuração descartável.
 
 ## Estilo do código
 

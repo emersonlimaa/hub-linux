@@ -143,6 +143,15 @@ Opcionais, só para as funções que usam:
 | Anel da placa de vídeo no Início | `nvidia-smi` |
 | Perfil de energia nas rotinas | `power-profiles-daemon` |
 
+## Downloads
+
+Cada versão tem uma página em [Releases](https://github.com/emersonlimaa/hub-linux/releases) com o app Android
+(`mylinux-<versão>.apk`) e os pacotes Python (wheel e sdist). O GitHub Actions também compila cada push no `main` e
+cada pull request: abra uma execução em [Actions](https://github.com/emersonlimaa/hub-linux/actions) e baixe o APK e
+os pacotes dela (ficam 30 dias; é preciso estar logado no GitHub). No PC, instale pela pasta clonada como mostrado
+abaixo, para vir junto com os atalhos, a extensão do Shell e o serviço. Se o Android recusar instalar um APK mais novo
+por cima de um mais antigo, os dois foram assinados com chaves diferentes: desinstale o app antes.
+
 ## Instalação
 
 ```bash
@@ -231,8 +240,9 @@ Pastas da dock, web apps e atalhos de rotinas são arquivos `.desktop` que come�
 
 ### Compilar e instalar
 
-Você precisa do JDK 17 e do Android SDK (com a plataforma 37), com o `ANDROID_HOME` definido ou o `sdk.dir` em
-`android/local.properties`.
+Um APK pronto fica na página de [Releases](https://github.com/emersonlimaa/hub-linux/releases) (veja
+[Downloads](#downloads)). Para compilar você mesmo, precisa do JDK 17 e do Android SDK (com a plataforma 37), com o
+`ANDROID_HOME` definido ou o `sdk.dir` em `android/local.properties`.
 
 ```bash
 cd android

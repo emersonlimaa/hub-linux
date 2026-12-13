@@ -81,7 +81,8 @@ def test_reads_this_pc():
     assert memory.total > 0 and 0 <= memory.frac <= 1
     sample = sysinfo.CpuMonitor().sample()
     assert 0 <= sample.total <= 1 and len(sample.per_core) >= 1
-    assert sysinfo.root_disk() is not None
+    root_on_a_device = any(mount.mountpoint == "/" and mount.device.startswith("/dev/") for mount in sysinfo.mounts())
+    assert sysinfo.root_disk() is not None or not root_on_a_device
     assert all(mount.mountpoint.startswith("/") for mount in sysinfo.mounts())
 
 

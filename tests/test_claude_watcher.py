@@ -77,7 +77,7 @@ def test_rings_once_and_leaves_the_message_for_the_stop_hook(tmp_path, env):
     proc = start(inbox.root, env, event="SessionStart")
     try:
         assert wait_for(lambda: hook.watching(str(inbox.root), S))
-        assert record(inbox.root)["pid"] == proc.pid and record(inbox.root)["owner"] == hook.owner(proc.pid)
+        assert record(inbox.root)["pid"] == proc.pid and record(inbox.root)["owner"] == hook.owner(os.getpid())
         assert proc.poll() is None
         inbox.add(OTHER, "para outra sessão", "phone")
         time.sleep(0.8)

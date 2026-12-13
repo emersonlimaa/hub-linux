@@ -142,6 +142,15 @@ Optional, only for the features that use them:
 | GPU ring on Início | `nvidia-smi` |
 | Power profiles in routines | `power-profiles-daemon` |
 
+## Downloads
+
+Each version has a page under [Releases](https://github.com/emersonlimaa/hub-linux/releases) with the Android app
+(`mylinux-<version>.apk`) and the Python packages (wheel and sdist). GitHub Actions also builds every push to `main` and
+every pull request: open a run under [Actions](https://github.com/emersonlimaa/hub-linux/actions) and download its APK
+and packages (kept for 30 days; you must be signed in to GitHub). On the PC, install from the cloned folder as shown
+below, so the launchers, the Shell extension and the service come along. If Android refuses to install a newer APK
+over an older one, the two were signed with different keys: uninstall the app first.
+
 ## Install
 
 ```bash
@@ -228,8 +237,9 @@ Dock folders, web apps and routine shortcuts are `.desktop` files starting with 
 
 ### Build and install
 
-You need JDK 17 and the Android SDK (with platform 37), with `ANDROID_HOME` set or `sdk.dir` in
-`android/local.properties`.
+A ready-made APK is on the [Releases](https://github.com/emersonlimaa/hub-linux/releases) page (see
+[Downloads](#downloads)). To build it yourself, you need JDK 17 and the Android SDK (with platform 37), with
+`ANDROID_HOME` set or `sdk.dir` in `android/local.properties`.
 
 ```bash
 cd android
