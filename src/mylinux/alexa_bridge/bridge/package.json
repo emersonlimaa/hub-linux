@@ -3,7 +3,7 @@
   "private": true,
   "type": "module",
   "description": "MyLinux Matter bridge: the PC as an Alexa device on the home network",
-  "license": "MIT",
+  "license": "PolyForm-Noncommercial-1.0.0",
   "engines": { "node": ">=20" },
   "dependencies": {
     "@matter/main": "0.18.0"

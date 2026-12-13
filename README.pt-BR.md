@@ -172,6 +172,33 @@ sudo tools/install-helper.sh
 
 Sem o ajudante, esses botões explicam como instalar. O resto funciona sem root.
 
+### Configurar com o Claude Code
+
+Se você usa o [Claude Code](https://docs.anthropic.com/en/docs/claude-code), abra no terminal e cole o prompt abaixo.
+Ele instala o MyLinux junto com você e depois ajuda a conectar o que você quiser, um passo de cada vez, pedindo
+licença antes de qualquer comando com `sudo`.
+
+```text
+Instale e configure o MyLinux (https://github.com/emersonlimaa/hub-linux) neste computador, passo a passo, comigo.
+
+1. Confira se este computador usa GNOME com Wayland e me diga a versão do GNOME Shell. Se não for o GNOME Shell 50,
+   me avise o que pode não funcionar antes de continuar.
+2. Instale com apt os requisitos das seções "Requisitos" e "Instalação" do README.pt-BR.md. Me mostre o comando e
+   peça licença antes de rodar qualquer coisa com sudo.
+3. Clone o repositório em ~/hub-linux (ou atualize com git pull, se já existir) e rode tools/install-local.sh.
+   Se algo der erro, leia a mensagem, me explique e corrija.
+4. Me peça para sair e entrar de novo na sessão uma vez, para o GNOME carregar a extensão do MyLinux, e espere eu
+   avisar que voltei.
+5. Confira se está funcionando: rode `mylinux status` e abra o MyLinux com `mylinux`.
+6. Me pergunte quais destes eu quero e configure só esses, um de cada vez, seguindo docs/pt-BR/integrations.md:
+   aparelhos da casa (conta Alexa, Home Assistant, Philips Hue, Tuya / Smart Life, webhook), o Ollama para o
+   "Pedir ao PC" e o "Hoje", o gancho do Claude Code (`mylinux claude install-hook`), gerenciadores de download
+   (qBittorrent, Transmission, aria2), servidores do home lab (outro PC com MyLinux, SSH, serviços web), o ajudante
+   opcional do Monitor (`sudo tools/install-helper.sh`) e o pareamento do app Android.
+7. Nunca digite minhas senhas ou tokens por mim e nunca mude nada fora do MyLinux sem me perguntar antes.
+   No fim, resuma o que ficou instalado e o que ainda é opcional.
+```
+
 ### Atualizar
 
 ```bash
@@ -271,4 +298,9 @@ Android.
 
 ## Licença
 
-MIT. Veja [LICENSE](LICENSE).
+[PolyForm Noncommercial 1.0.0](LICENSE). Você pode usar, estudar, modificar e compartilhar o MyLinux para qualquer
+fim não comercial: uso pessoal, projetos por hobby, pesquisa, ensino e instituições sem fins lucrativos.
+O uso comercial não é permitido: vender, incluir num produto ou serviço pago ou usar para ganhar dinheiro.
+
+A fonte Plus Jakarta Sans que vem junto mantém a licença dela (SIL Open Font License 1.1), e as dependências npm da
+ponte Matter mantêm as delas.

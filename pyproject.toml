@@ -8,7 +8,7 @@ version = "1.0.0"
 description = "A GNOME desktop hub for Ubuntu: themes, colors, top bar modules, dock folders, desktop widgets, wallpapers per monitor, smart home and a remote control app"
 readme = "README.md"
 requires-python = ">=3.10"
-license = { text = "MIT" }
+license = { text = "PolyForm-Noncommercial-1.0.0" }
 authors = [{ name = "Emerson Lima" }]
 dependencies = ["Pillow>=10", "PyGObject>=3.42", "cryptography>=41"]
 

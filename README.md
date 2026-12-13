@@ -171,6 +171,32 @@ sudo tools/install-helper.sh
 
 Without the helper, those buttons explain how to install it. Everything else works without root.
 
+### Set it up with Claude Code
+
+If you use [Claude Code](https://docs.anthropic.com/en/docs/claude-code), open it in a terminal and paste the prompt
+below. It installs MyLinux with you and then helps you connect what you want, one step at a time, asking before any
+command that needs `sudo`.
+
+```text
+Install and set up MyLinux (https://github.com/emersonlimaa/hub-linux) on this computer, step by step, with me.
+
+1. Check that this computer runs GNOME on Wayland and tell me the GNOME Shell version. If it is not GNOME Shell 50,
+   tell me what may not work before going on.
+2. Install the requirements from the "Requirements" and "Install" sections of the README with apt. Show me the
+   command and ask me before running anything with sudo.
+3. Clone the repository into ~/hub-linux (or update it with git pull if it is already there) and run
+   tools/install-local.sh. If something fails, read the error, explain it to me and fix it.
+4. Tell me to log out and log back in once so GNOME loads the MyLinux extension, and wait until I say I am back.
+5. Check that it works: run `mylinux status` and open MyLinux with `mylinux`.
+6. Ask me which of these I want and set up only those, one at a time, following docs/en/integrations.md:
+   smart home devices (Alexa account, Home Assistant, Philips Hue, Tuya / Smart Life, webhook), Ollama for
+   "Pedir ao PC" and "Hoje", the Claude Code hook (`mylinux claude install-hook`), download managers
+   (qBittorrent, Transmission, aria2), home-lab servers (another PC with MyLinux, SSH, web services), the optional
+   Monitor helper (`sudo tools/install-helper.sh`) and pairing the Android app.
+7. Never type my passwords or tokens for me and never change anything outside MyLinux without asking first.
+   At the end, summarize what is installed and what is still optional.
+```
+
 ### Update
 
 ```bash
@@ -267,4 +293,9 @@ usually on your own network. On the phone, **"Falar o pedido"** uses Android's o
 
 ## License
 
-MIT. See [LICENSE](LICENSE).
+[PolyForm Noncommercial 1.0.0](LICENSE). You may use, study, change and share MyLinux for any noncommercial
+purpose: personal use, hobby projects, research, education, and charities or other noncommercial organizations.
+Commercial use is not allowed: selling it, shipping it inside a paid product or service, or using it to make money.
+
+The bundled Plus Jakarta Sans font keeps its own license (SIL Open Font License 1.1), and the Matter bridge's npm
+dependencies keep theirs.
