@@ -63,11 +63,12 @@ The first screen gathers what MyLinux already knows, in cards:
 - The **request bar** ("Peça ao PC ou à casa…"), with a microphone button that turns on the PC voice listener.
 - **PC**: rings for the processor, the NVIDIA GPU (when `nvidia-smi` is available), memory and storage, how long the PC
   has been on, the active routine, and buttons to lock, suspend, restart and shut down. Suspend, restart and shut down
-  need a second tap within a few seconds.
+  need a second click within a few seconds.
 - **"Tocando no PC"** (playing on the PC): cover, previous, play or pause, next, mute and volume, for any player that
   supports MPRIS (Spotify, browsers, Rhythmbox…).
-- **Smart home**: the air conditioner ("Ar") and each light. A tap turns it on or off; the menu opens brightness and
-  color.
+- **Smart home**: the air conditioner ("Ar") and each light. A click turns it on or off; the menu opens brightness
+  and color. With no devices, the card shows **"Adicionar dispositivo"** (add device), or **"Abrir a Casa"** when a
+  connection already exists.
 - **"Servidores"**, **"Cenas"** (up to four routines, start and stop), **"Para hoje"** (the first tasks from Hoje) and
   **"Baixando"** (only while something downloads).
 
@@ -150,8 +151,8 @@ From the terminal: `mylinux routine list`, `mylinux routine start <id or name>`,
 
 ### Transferência (clipboard)
 
-Turn on **"Guardar o que eu copio no PC"** and everything you copy (text and images) goes into a list shared with the
-paired phone. From the list you can copy an item again, delete it, or clear everything on both sides. Passwords copied
+Turn on **"Guardar o que eu copio no PC"** (it starts off) and everything you copy (text and images) goes into a list
+shared with the paired phone. From the list you can copy an item again, delete it, or clear everything on both sides. Passwords copied
 from password managers and files copied in Files are never stored. The list keeps up to 100 items. It needs the Shell
 extension.
 
@@ -246,6 +247,10 @@ agora"** to read right away.
 
 In **"Ajustes"** choose the project folders, the Ollama address and model (with **"Testar"**), and words to hide from
 the list, the top bar and the phone. See [Integrations › Ollama](integrations.md#ollama).
+
+When Ollama does not answer at **"Endereço do Ollama"** (or is not installed on this PC), the top of the page and the
+**"Para hoje"** card on Início say that the to-do list needs it: install Ollama or point the address to another PC.
+Commits waiting for a push still show up.
 
 Also in the **Hoje** top-bar module and on the phone. From the terminal: `mylinux today`, `mylinux today collect`,
 `mylinux today done <id>`.
@@ -453,6 +458,10 @@ How a request is understood:
    request needs a web search (for example, finding a channel's live stream), it goes to Claude Code when **"Pesquisar
    na internet pelo Claude"** is on.
 4. With "IA do PC" off, Claude Code understands the request and can only open apps and sites.
+
+Without Ollama and without Claude Code, steps 1 and 2 and the fixed commands (mute, volume, music, lock, suspend,
+routines) still work: type `youtube.com` instead of "abre o YouTube". When Ollama is not installed, the answer and the
+"Modelo" row say so.
 
 **"Pedidos"** keeps the recent requests, from the PC and from the phone.
 

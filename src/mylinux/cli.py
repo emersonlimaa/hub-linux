@@ -574,6 +574,8 @@ def _claude_status() -> int:
     from mylinux.claude import sessions, settings
 
     listing = sessions.Claude().sessions()
+    if not sessions.claude_installed():
+        print(sessions.NO_CLAUDE)
     for path in settings.settings_files():
         print(f"Gancho do MyLinux em {path.parent}: {_hook_state(path)}")
     if not listing["sessions"]:

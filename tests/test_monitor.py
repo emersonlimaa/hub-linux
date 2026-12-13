@@ -481,3 +481,11 @@ def test_hardware_tab_copies_everything_as_text():
     expected = "== Computador ==\n- PC (Torre)\n    A: 1\n\n== Placas de vídeo ==\n- iGPU\n- RTX"
     assert page.full_text(sections) == expected
     assert page._summary(sections) == ("PC", "RTX")
+
+
+def test_cleanup_counts_marked_items_in_portuguese():
+    from mylinux.monitor.resources.ui.cleanup import selected_text
+
+    assert selected_text(0, 0) == "nada marcado"
+    assert selected_text(1, 590 * 1024 * 1024) == "1 item marcado · cerca de 590 MB"
+    assert selected_text(3, 2048) == "3 itens marcados · cerca de 2,0 KB"

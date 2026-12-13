@@ -24,7 +24,7 @@ DEPTH_WORKER = paths.PACKAGE_DATA / "depth.py"
 DOWNLOAD_FLAG = "--download"
 DEPTH_TIMEOUT_SECONDS = 600
 DOWNLOAD_TIMEOUT_SECONDS = 1800
-NOT_PREPARED = "as fotos em 3D ainda não estão preparadas: toque em Preparar ou rode mylinux aura prepare"
+NOT_PREPARED = "as fotos em 3D ainda não estão preparadas: clique em Preparar ou rode mylinux aura prepare"
 MAX_WIDTH = 3840
 THUMBNAIL_SIZE = (384, 216)
 

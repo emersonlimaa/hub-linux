@@ -61,10 +61,11 @@ A primeira tela junta, em cartões, o que o MyLinux já sabe:
 - A **barra de pedidos** ("Peça ao PC ou à casa…"), com um botão de microfone que liga a escuta do PC.
 - **PC**: anéis do processador, da placa de vídeo NVIDIA (quando há `nvidia-smi`), da memória e do armazenamento, há
   quanto tempo o PC está ligado, a rotina ativa e os botões de bloquear, suspender, reiniciar e desligar. Suspender,
-  reiniciar e desligar pedem um segundo toque em poucos segundos.
+  reiniciar e desligar pedem um segundo clique em poucos segundos.
 - **"Tocando no PC"**: capa, anterior, tocar ou pausar, próxima, mudo e volume, para qualquer player com MPRIS (Spotify,
   navegador, Rhythmbox…).
-- **Casa**: o ar-condicionado ("Ar") e cada luz. Um toque acende ou apaga; o menu abre o brilho e a cor.
+- **Casa**: o ar-condicionado ("Ar") e cada luz. Um clique acende ou apaga; o menu abre o brilho e a cor. Sem
+  nenhum aparelho, o cartão mostra **"Adicionar dispositivo"** (ou **"Abrir a Casa"**, se já houver uma conexão).
 - **"Servidores"**, **"Cenas"** (até quatro rotinas, com começar e parar), **"Para hoje"** (as primeiras tarefas do
   Hoje) e **"Baixando"** (só enquanto algo baixa).
 
@@ -145,8 +146,8 @@ No terminal: `mylinux routine list`, `mylinux routine start <id ou nome>`, `myli
 
 ### Transferência
 
-Ligue **"Guardar o que eu copio no PC"** e tudo o que você copia (texto e imagem) entra numa lista compartilhada com o
-celular pareado. Da lista dá para copiar de novo, apagar um item ou limpar tudo nos dois lados. Senhas copiadas de
+Ligue **"Guardar o que eu copio no PC"** (vem desligado) e tudo o que você copia (texto e imagem) entra numa lista
+compartilhada com o celular pareado. Da lista dá para copiar de novo, apagar um item ou limpar tudo nos dois lados. Senhas copiadas de
 gerenciadores de senha e arquivos copiados no Arquivos nunca são guardados. A lista guarda até 100 itens. Precisa da
 extensão do Shell.
 
@@ -241,6 +242,10 @@ agora"** lê na hora.
 
 Em **"Ajustes"** escolha as pastas dos projetos, o endereço e o modelo do Ollama (com **"Testar"**) e palavras para
 esconder da lista, da barra e do celular. Veja [Integrações › Ollama](integrations.md#ollama).
+
+Quando o Ollama não responde no **"Endereço do Ollama"** (ou não está instalado neste PC), o alto da página e o cartão
+**"Para hoje"** do Início avisam que a lista de tarefas precisa dele: instale o Ollama ou aponte o endereço para outro
+PC. Os commits sem push continuam aparecendo.
 
 O Hoje também aparece no módulo **Hoje** da barra superior e no celular. No terminal: `mylinux today`, `mylinux today
 collect`, `mylinux today done <id>`.
@@ -449,6 +454,10 @@ Como o pedido é entendido:
    o pedido precisa de uma busca na internet (achar a live de um canal, por exemplo), ele vai para o Claude Code quando
    **"Pesquisar na internet pelo Claude"** está ligado.
 4. Com a "IA do PC" desligada, quem entende é o Claude Code, que só abre apps e sites.
+
+Sem o Ollama e sem o Claude Code, os passos 1 e 2 e os comandos fixos (mudo, volume, música, bloquear, suspender,
+rotinas) continuam valendo: escreva `youtube.com` em vez de "abre o YouTube". Quando o Ollama não está instalado, a
+resposta e a linha **"Modelo"** dizem isso.
 
 **"Pedidos"** guarda os pedidos recentes, do PC e do celular.
 

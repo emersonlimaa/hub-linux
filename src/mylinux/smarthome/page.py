@@ -17,7 +17,7 @@ from mylinux.smarthome.registry import shared  # noqa: E402
 REFRESH_MS = 5000
 DEVICES_HELP = ("As luzes, tomadas e o ar da casa, de todas as conexões abaixo. No celular, o MyLinux mostra os "
                 "mesmos no Início.")
-NO_CONNECTIONS = "Nenhum dispositivo conectado ainda. Toque em Adicionar dispositivo, em Conexões."
+NO_CONNECTIONS = "Nenhum dispositivo conectado ainda. Clique em Adicionar dispositivo, em Conexões."
 SIGN_IN_AGAIN = "Entre de novo na conta Alexa, em Conexões, para ver os aparelhos dela."
 NO_DEVICES = "Nenhum aparelho que liga e desliga nas conexões."
 
@@ -40,7 +40,7 @@ class SmartHomePage(Adw.NavigationPage):
         self._refresh_button.connect("clicked", lambda *_: self._load(fresh=True))
         self._devices.set_header_suffix(self._refresh_button)
         page.add(self._devices)
-        self._connections = ConnectionsGroup(self._smarthome, on_add=self._open_add, on_reconnect=self._open_reconnect,
+        self._connections = ConnectionsGroup(self._smarthome, on_add=self.open_add, on_reconnect=self._open_reconnect,
                                              on_remove=self._remove)
         page.add(self._connections)
 
@@ -53,7 +53,7 @@ class SmartHomePage(Adw.NavigationPage):
         self._timer = GLib.timeout_add(REFRESH_MS, self._tick)
         self.connect("destroy", lambda *_: GLib.source_remove(self._timer))
 
-    def _open_add(self) -> None:
+    def open_add(self) -> None:
         AddDeviceDialog(self._smarthome, on_added=self._added).present(self)
 
     def _open_reconnect(self, provider) -> None:

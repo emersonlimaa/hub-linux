@@ -15,7 +15,7 @@ STATE_LABELS = {ACTIVE: "ativo", "inactive": "parado", "failed": "falhou", UNKNO
 STOPPED_TEXT = "serviço em segundo plano desligado"
 
 UNIT = """[Unit]
-Description=MyLinux background service
+Description=Serviço em segundo plano do MyLinux
 PartOf=graphical-session.target
 After=graphical-session.target
 

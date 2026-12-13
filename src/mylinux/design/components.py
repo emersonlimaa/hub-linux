@@ -309,7 +309,7 @@ class Block(Gtk.Box):
 
 class ListRow(Gtk.Box):
     def __init__(self, name: str, sub: str = "", data: Gtk.Widget | str | None = None, stripe: str | None = None,
-                 icon: str = "", arrow: bool = False, on_tap=None) -> None:
+                 icon: str = "", arrow: bool = False, on_tap=None, sub_lines: int = 1) -> None:
         super().__init__(spacing=12, css_classes=["ml-row"])
         if stripe is not None:
             self.append(Gtk.Box(css_classes=["ml-stripe"] + ([stripe] if stripe else [])))
@@ -318,7 +318,7 @@ class ListRow(Gtk.Box):
         texts = box(True, 2, hexpand=True, valign=Gtk.Align.CENTER)
         self.name = label(name, "ml-row-name", lines=2, wrap=True)
         texts.append(self.name)
-        self.sub = label(sub, "ml-row-subtitle")
+        self.sub = label(sub, "ml-row-subtitle", lines=sub_lines, wrap=sub_lines > 1)
         self.sub.set_visible(bool(sub))
         texts.append(self.sub)
         self.append(texts)

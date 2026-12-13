@@ -115,8 +115,16 @@ def test_what_gets_kept_from_a_copy(mimes, expected):
     assert shell.choose(mimes) == expected
 
 
+def test_pc_copies_are_kept_only_after_the_person_turns_it_on(store, monkeypatch):
+    monkeypatch.setattr(shell, "fetch", lambda *_args: pytest.fail("fetched a copy while storing was off"))
+    assert store_module.Settings.load().store_pc_copies is False
+    TransferWatcher(store=store, bus=object()).copied(["text/plain;charset=utf-8"])
+    assert store.items() == []
+
+
 def test_service_keeps_pc_copies_only_when_allowed(store, monkeypatch):
     asked = []
+    store_module.Settings(store_pc_copies=True).save()
 
     def fake_fetch(bus, mime, done):
         asked.append(mime)
@@ -174,7 +182,7 @@ def test_list_says_when_nothing_changed(api, store):
     remote_api, _ = api
     store.add_text("um", "pc")
     full = remote_api.transfer_list()
-    assert full["changed"] and full["items"][0]["text"] == "um" and full["storing"] is True
+    assert full["changed"] and full["items"][0]["text"] == "um" and full["storing"] is False
     assert remote_api.transfer_list(full["version"]) == {"version": full["version"], "changed": False}
     store.add_text("dois", "pc")
     assert remote_api.transfer_list(full["version"])["changed"] is True

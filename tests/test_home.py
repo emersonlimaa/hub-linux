@@ -1,3 +1,5 @@
+import pytest
+
 from mylinux.design.data import AcMode
 from mylinux.home import format as fmt
 from mylinux.home import readings
@@ -37,11 +39,18 @@ def test_waiting_claude_sessions(monkeypatch):
 
 
 def test_amount_under_each_ring():
-    assert fmt.used_of(20.1e9, 32.8e9) == "20,1 de 32,8 GB"
-    assert fmt.used_of(366e9, 982e9) == "366 de 982 GB"
-    assert fmt.used_of(1.2e12, 4e12) == "1,2 de 4 TB"
-    assert fmt.used_of(2e9, 12e9) == "2 de 12 GB"
+    assert fmt.used_of(20.1 * fmt.GB, 32.8 * fmt.GB) == "20,1 de 32,8 GB"
+    assert fmt.used_of(366 * fmt.GB, 982 * fmt.GB) == "366 de 982 GB"
+    assert fmt.used_of(1.2 * fmt.TB, 4 * fmt.TB) == "1,2 de 4 TB"
+    assert fmt.used_of(2 * fmt.GB, 12 * fmt.GB) == "2 de 12 GB"
     assert fmt.used_of(5, 0) == ""
+
+
+def test_ring_amounts_use_the_same_units_as_the_monitor():
+    from mylinux.monitor.resources.util import fmt_bytes
+
+    total = 3_548_000_000
+    assert fmt.used_of(total / 2, total).endswith(fmt_bytes(total))
 
 
 def test_short_duration_and_greeting():
@@ -75,3 +84,18 @@ def test_power_actions_on_the_pc_card():
     ids = [a.id for a in POWER_ACTIONS]
     assert ids == ["lock", "suspend", "restart", "turn_off"]
     assert set(ids) - {LOCK} == set(power.ACTIONS)
+
+
+def test_gpu_ring_only_where_nvidia_smi_exists(monkeypatch):
+    gi = pytest.importorskip("gi")
+    gi.require_version("Adw", "1")
+    from gi.repository import Adw
+
+    Adw.init()
+    from mylinux.home.pc_card import PcCard
+
+    assert readings.has_gpu_reader(which=lambda name: "/usr/bin/nvidia-smi")
+    monkeypatch.setattr(readings, "has_gpu_reader", lambda: False)
+    assert not PcCard(None).gpu_ring.get_visible()
+    monkeypatch.setattr(readings, "has_gpu_reader", lambda: True)
+    assert PcCard(None).gpu_ring.get_visible()

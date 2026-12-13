@@ -26,8 +26,8 @@ from mylinux.servers.registry import HttpServer, MyLinuxServer, Registry, SshSer
 from mylinux.smarthome import registry, store
 from mylinux.smarthome.providers import KINDS, load_kind
 from mylinux.smarthome.providers.base import AIR_CONDITIONER, LIGHT, PLUG, Device, Mode, State
+from mylinux.today import availability, watch
 from mylinux.today import store as today_store
-from mylinux.today import watch
 from mylinux.today.settings import TodaySettings
 from mylinux.today.summary import start_of_day
 
@@ -89,6 +89,7 @@ def patch(home: Path, now: float) -> None:
     registry._shared = registry.SmartHome(kinds=demo_kinds())
     sessions.Claude = lambda *_args, **_kwargs: claude
     sessions._shared = claude
+    availability.checker = availability.Checker(check=lambda _url: "")
 
 
 def seed_wallpapers(folder: Path, now: float) -> None:

@@ -29,7 +29,7 @@ lugar, **Ctrl+K** abre o Pedir ao PC.
 
 Uma tela com o PC e o seu dia: anéis de processador, placa de vídeo NVIDIA, memória e armazenamento, há quanto tempo o
 PC está ligado e a rotina ativa, a música tocando, o ar-condicionado e as luzes, os servidores no ar, as rotinas como
-cenas de um toque, as tarefas de hoje e o que está baixando. Quando um servidor cai, aparece um aviso no topo. Dá para
+cenas de um clique, as tarefas de hoje e o que está baixando. Quando um servidor cai, aparece um aviso no topo. Dá para
 mudar o tamanho de cada cartão.
 
 ### PC
@@ -94,7 +94,8 @@ mudar o tamanho de cada cartão.
 - **Pedir e voz**: escreva ou fale o que quer ("abre o YouTube", "muta o PC", "acende a luz da sala") e o PC faz. O
   pedido passa primeiro por regras fixas e depois por um modelo local no Ollama; o Claude Code pode entrar para
   pesquisas na internet. O microfone do PC pode ficar ouvindo uma palavra de chamada, com o Whisper rodando no próprio
-  PC.
+  PC. Sem o Ollama e sem o Claude Code, ele ainda abre endereços (`youtube.com`) e apps pelo nome exato, controla a casa
+  e faz os comandos fixos (mudo, volume, música, bloquear, suspender, rotinas).
 
 ### O app no celular
 
@@ -163,7 +164,9 @@ tools/install-local.sh
 
 O `tools/install-local.sh` instala o MyLinux com o `pipx` (usando o PyGObject do sistema), põe os atalhos **MyLinux** e
 **Celular** e o ícone, instala e liga a extensão do GNOME Shell e liga o serviço em segundo plano (`mylinux.service`, uma
-unidade de usuário do systemd) quando alguma função precisa dele.
+unidade de usuário do systemd) quando alguma função precisa dele. Num sistema novo, o `pipx` avisa que o `~/.local/bin`
+não está no PATH: pode ignorar, porque o Ubuntu põe essa pasta no PATH quando você entra na sessão, e o comando
+`mylinux` passa a funcionar depois do próximo passo.
 
 **Saia e entre na sessão uma vez** depois da primeira instalação: o GNOME Shell só carrega uma extensão nova quando a
 sessão começa. Nas atualizações seguintes, o código da extensão é trocado com a sessão aberta.
@@ -215,9 +218,9 @@ git pull
 tools/install-local.sh
 ```
 
-Se você instalou o ajudante do Monitor, rode `sudo tools/install-helper.sh` de novo a cada atualização, para ele
-acompanhar a versão nova. Só é preciso sair e entrar de novo se o carregador da extensão mudou; o MyLinux avisa quando
-for o caso.
+Feche a janela do MyLinux antes de atualizar, ou abra de novo depois, para ela rodar a versão nova. Se você instalou o
+ajudante do Monitor, rode `sudo tools/install-helper.sh` de novo a cada atualização, para ele acompanhar a versão nova.
+Só é preciso sair e entrar de novo se o carregador da extensão mudou; o MyLinux avisa quando for o caso.
 
 ### Desinstalar
 
@@ -231,6 +234,7 @@ pipx uninstall mylinux
 rm ~/.local/share/applications/io.github.emersonlimaa.MyLinux*.desktop
 rm ~/.local/share/icons/hicolor/*/apps/mylinux.png
 rm -r ~/.config/mylinux ~/.local/share/mylinux ~/.cache/mylinux
+dconf reset -f /org/gnome/shell/extensions/mylinux/
 ```
 
 Pastas da dock, web apps e atalhos de rotinas são arquivos `.desktop` que começam com `mylinux-` em
@@ -274,6 +278,9 @@ também faz o app passar pelo cabo. Veja [Integrações › O celular](docs/pt-B
 O MyLinux não tem conta nem telemetria. Configurações e dados ficam em `~/.config/mylinux`, `~/.local/share/mylinux` e
 `~/.cache/mylinux`. Senhas, tokens e chaves que você digita (conexões da casa, gerenciadores de download, servidores)
 ficam em arquivos que só o seu usuário lê (modo 0600). Dos celulares pareados, o PC guarda só um hash de cada token.
+
+O **histórico da área de transferência** (PC › Transferência) fica desligado até você ligar. Ligado, o que você copia
+no PC fica em `~/.local/share/mylinux/transfer`, até 100 itens, e só vai para os celulares pareados.
 
 O **controle remoto** fica desligado até você ligar. Ligado, ele escuta na porta TCP 47380 com TLS (um certificado
 próprio, que o celular fixa no pareamento), se anuncia na rede de casa por mDNS e só responde a celulares pareados.

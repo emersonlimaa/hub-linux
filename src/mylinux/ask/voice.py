@@ -51,7 +51,7 @@ PHRASE = "phrase"
 ERROR = "error"
 WARNING = "warning"
 
-NOT_PREPARED = "A voz do PC não está preparada: na página Pedir ao PC, toque em Preparar."
+NOT_PREPARED = "A voz do PC não está preparada: na página Pedir ao PC, clique em Preparar."
 SERVICE_DOWN = "O serviço do MyLinux não está rodando: a escuta começa quando ele voltar."
 
 

@@ -10,7 +10,9 @@ gi.require_version("Gtk", "4.0")
 gi.require_version("Adw", "1")
 from gi.repository import Adw, GLib, Gtk
 
-from mylinux.today.ollama import Ollama, OllamaUnavailable
+from mylinux.ask.local_ai import ollama_installed
+from mylinux.today import availability
+from mylinux.today.ollama import Ollama, OllamaUnavailable, is_local
 from mylinux.today.settings import TodaySettings
 
 URL_SCHEMES = ("http://", "https://")
@@ -20,10 +22,12 @@ def model_installed(model: str, installed: list[str]) -> bool:
     return model in installed or f"{model}:latest" in installed
 
 
-def connection_report(url: str, model: str) -> str:
+def connection_report(url: str, model: str, client=Ollama, ollama_here=ollama_installed) -> str:
     try:
-        installed = Ollama(url).models()
+        installed = client(url).models()
     except OllamaUnavailable:
+        if is_local(url) and not ollama_here():
+            return f"O Ollama não está instalado neste PC (veja ollama.com). Depois baixe o modelo: ollama pull {model}"
         return f"Sem resposta do Ollama em {url}."
     if model_installed(model, installed):
         return f"O Ollama respondeu e tem o modelo {model}."
@@ -64,7 +68,7 @@ class SettingsForm(Gtk.Box):
             title="IA local (Ollama)",
             description="Lê as conversas e monta a lista. Pode ser este computador ou outro da rede.",
         )
-        self.url_row = Adw.EntryRow(title="Endereço", text=self.settings.ollama_url, show_apply_button=True)
+        self.url_row = Adw.EntryRow(title="Endereço do Ollama", text=self.settings.ollama_url, show_apply_button=True)
         self.url_row.connect("apply", lambda *_: self.apply_url())
         self.model_row = Adw.EntryRow(title="Modelo", text=self.settings.model, show_apply_button=True)
         self.model_row.connect("apply", lambda *_: self.apply_model())
@@ -123,7 +127,7 @@ class SettingsForm(Gtk.Box):
         self.settings.folders.append(folder)
         self._save()
         self._show_folders()
-        self._toast("Pasta adicionada. Toque em Ler as conversas agora para ver as tarefas.")
+        self._toast("Pasta adicionada. Clique em Ler as conversas agora para ver as tarefas.")
         self._on_change()
 
     def remove_folder(self, folder: str) -> None:
@@ -142,6 +146,7 @@ class SettingsForm(Gtk.Box):
         self.settings.ollama_url = url
         self._save()
         self._toast("Endereço do Ollama salvo")
+        self._on_change()
 
     def apply_model(self) -> None:
         model = self.model_row.get_text().strip()
@@ -164,6 +169,12 @@ class SettingsForm(Gtk.Box):
 
         def work() -> None:
             report = connection_report(url, model)
-            GLib.idle_add(self.test_row.set_subtitle, GLib.markup_escape_text(report))
+            availability.checker.check(url)
+            GLib.idle_add(self._tested, report)
 
         threading.Thread(target=work, name="today-test", daemon=True).start()
+
+    def _tested(self, report: str) -> bool:
+        self.test_row.set_subtitle(GLib.markup_escape_text(report))
+        self._on_change()
+        return False

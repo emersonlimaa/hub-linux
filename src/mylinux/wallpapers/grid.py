@@ -35,7 +35,10 @@ class PackedFlowBox(Gtk.FlowBox):
     def do_measure(self, orientation, for_size):
         if orientation == Gtk.Orientation.VERTICAL and for_size >= 0:
             for_size = self._packed(for_size)
-        return Gtk.FlowBox.do_measure(self, orientation, for_size)
+        minimum, natural, minimum_baseline, natural_baseline = Gtk.FlowBox.do_measure(self, orientation, for_size)
+        if orientation == Gtk.Orientation.HORIZONTAL:
+            return minimum, natural, -1, -1
+        return minimum, natural, minimum_baseline, natural_baseline
 
     def do_size_allocate(self, width, height, baseline) -> None:
         Gtk.FlowBox.do_size_allocate(self, self._packed(width), height, baseline)

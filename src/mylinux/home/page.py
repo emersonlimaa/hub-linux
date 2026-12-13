@@ -19,6 +19,7 @@ from mylinux.home.pc_card import PcCard, allowed_power_actions  # noqa: E402
 from mylinux.home.smarthome_cards import SmarthomeCards  # noqa: E402
 from mylinux.monitor.resources.core import sysinfo  # noqa: E402
 from mylinux.monitor.resources.util import fmt_bytes  # noqa: E402
+from mylinux.today import availability  # noqa: E402
 
 FAST_MS = 2000
 SLOW_S = 5
@@ -50,6 +51,7 @@ class HomePage(Adw.NavigationPage):
         self._layout: list[tuple[str, int, int, int]] = []
         self._scenes_seen = None
         self._today_seen = None
+        self.today_problem = ""
         self._stopped: data.Server | None = None
 
         self.cards: dict[str, Card] = {}
@@ -249,7 +251,8 @@ class HomePage(Adw.NavigationPage):
         if slow:
             reader = self._reader()
             result.update(gpu=readings.gpu(), smarthome=data.read_smarthome(), scenes=data.read_scenes(),
-                          today=data.read_today(), disk=sysinfo.root_disk(), power=allowed_power_actions(),
+                          today=data.read_today(), today_problem=data.read_today_problem(), disk=sysinfo.root_disk(),
+                          power=allowed_power_actions(),
                           downloading=data.read_downloading(reader) if reader else None)
             if time.monotonic() - self._servers_at >= SERVERS_S:
                 self._servers_at = time.monotonic()
@@ -268,7 +271,7 @@ class HomePage(Adw.NavigationPage):
             if "servers" in result:
                 self._show_servers(result["servers"])
             self._show_scenes(result["scenes"])
-            self._show_today(result["today"])
+            self._show_today(result["today"], result["today_problem"])
             self._show_downloading(result["downloading"])
             self.rearrange()
         return GLib.SOURCE_REMOVE
@@ -339,22 +342,27 @@ class HomePage(Adw.NavigationPage):
         for scene in sorted(scenes, key=lambda s: not s.active)[:MAX_SCENES]:
             self.scenes_grid.append(self._scene_button(scene))
 
-    def _show_today(self, today: tuple[list[dict], int]) -> None:
+    def _show_today(self, today: tuple[list[dict], int], problem: str = "") -> None:
         items, total = today
-        signature = ([(i["text"], i["type"]) for i in items[:MAX_TODAY]], total)
+        shown = MAX_TODAY - 1 if problem else MAX_TODAY
+        signature = ([(i["text"], i["type"]) for i in items[:shown]], total, problem)
         if signature == self._today_seen:
             return
         self._today_seen = signature
         self.today = today
+        self.today_problem = problem
         for child in list(children(self.today_list)):
             self.today_list.remove(child)
         action = self.cards["today"].block.action
         if action is not None:
-            action.set_label(f"Ver as {total}" if total > MAX_TODAY else "Ver tudo")
-        if not items:
+            action.set_label(f"Ver as {total}" if total > shown else "Ver tudo")
+        if problem:
+            notice = f"{problem} {availability.STILL_WORKS}"
+            self.today_list.append(ListRow(availability.TITLE, notice, stripe="warning", sub_lines=3,
+                                           on_tap=lambda: self._window.show_page("today")))
+        elif not items:
             self.today_list.append(ListRow("Nada para hoje", "As sessões do Claude não deixaram tarefa aberta"))
-            return
-        for item in items[:MAX_TODAY]:
+        for item in items[:shown]:
             name, tone = TASK_TYPES.get(item["type"], (item["type"].capitalize() or "Tarefa", ""))
             self.today_list.append(ListRow(item["text"], item["project"], data=tag(name, tone), stripe=tone,
                                            on_tap=lambda: self._window.show_page("today")))

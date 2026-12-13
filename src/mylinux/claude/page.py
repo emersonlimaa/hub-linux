@@ -124,7 +124,10 @@ class ClaudePage(Adw.NavigationPage):
         return GLib.SOURCE_REMOVE
 
     def _show_list(self, data: dict) -> None:
-        self._banner.set_revealed(not data.get("hook"))
+        alert = None if data.get("hook") else data.get("alert") or sessions.NO_HOOK
+        if alert:
+            self._banner.set_title(alert)
+        self._banner.set_revealed(alert is not None)
         cards = data.get("sessions") or []
         if not cards:
             self._stack.set_visible_child_name(EMPTY)

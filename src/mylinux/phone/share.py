@@ -13,6 +13,7 @@ from mylinux.phone.device import PACKAGES, Device, PhoneError, adb, component, s
 SHARE_ACTIVITY = "share.PostActivity"
 APP_SECTION = "app "
 NETWORKS = {"instagram": "Instagram", "tiktok": "TikTok"}
+ADB_MISSING = "o adb não está instalado (sudo apt install adb)"
 APPS = {"instagram": ("com.instagram.android",), "tiktok": ("com.zhiliaoapp.musically", "com.ss.android.ugc.trill")}
 VIDEO_SUFFIXES = {".mp4", ".mov", ".m4v"}
 PHOTO_SUFFIXES = {".png", ".jpg", ".jpeg", ".webp"}
@@ -68,6 +69,8 @@ def parse(output: str, device: Device) -> dict:
 def state(run=subprocess.run) -> dict:
     try:
         device = usb_device(run)
+    except FileNotFoundError:
+        return {"connected": False, "error": ADB_MISSING}
     except (PhoneError, OSError, subprocess.SubprocessError) as exc:
         return {"connected": False, "error": str(exc)}
     result = adb(device.serial, "shell", READ_SCRIPT, run=run)

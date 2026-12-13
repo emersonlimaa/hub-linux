@@ -32,8 +32,12 @@ def parse_gpu(text: str) -> Gpu | None:
         return None
 
 
+def has_gpu_reader(which=shutil.which) -> bool:
+    return which("nvidia-smi") is not None
+
+
 def gpu() -> Gpu | None:
-    if shutil.which("nvidia-smi") is None:
+    if not has_gpu_reader():
         return None
     try:
         result = subprocess.run(["nvidia-smi", GPU_QUERY, "--format=csv,noheader,nounits"],

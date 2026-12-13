@@ -88,6 +88,7 @@ class AirConditioner:
 @dataclass
 class Smarthome:
     has_account: bool = False
+    has_connections: bool = False
     error: str | None = None
     lights: list[Light] = field(default_factory=list)
     ac: AirConditioner | None = None
@@ -155,7 +156,7 @@ def smarthome_from(listing: dict) -> Smarthome:
     account = listing.get("account") or {}
     error = listing.get("error")
     if account.get("needsSignIn"):
-        error = "A Alexa pediu para entrar de novo: abra Casa e toque em Entrar."
+        error = "A Alexa pediu para entrar de novo: abra Casa e clique em Entrar de novo."
     home = Smarthome(has_account=bool(account.get("linked")), error=error)
     for item in listing.get("devices") or []:
         device_type = item.get("type")
@@ -177,13 +178,13 @@ def read_smarthome(fresh: bool = False) -> Smarthome:
     try:
         registry = _registry()
         if not registry.is_linked():
-            return Smarthome(has_account=False)
+            return Smarthome(has_account=False, has_connections=bool(registry.providers()))
         home = smarthome_from(registry.list(fresh=fresh))
-        home.has_account = True
+        home.has_account = home.has_connections = True
         return home
     except Exception as exc:  # noqa: BLE001
         log.debug("home: smarthome: %s", exc)
-        return Smarthome(has_account=True, error=str(exc))
+        return Smarthome(has_account=True, has_connections=True, error=str(exc))
 
 
 def send_to_smarthome(device_id: str, action: str, value=None) -> str | None:
@@ -305,6 +306,15 @@ def read_today() -> tuple[list[dict], int]:
     items = [{"text": i.get("text") or "", "project": i.get("project") or "", "type": i.get("type") or TASK}
              for i in for_today]
     return items, len(items)
+
+
+def read_today_problem() -> str:
+    try:
+        from mylinux.today import availability
+
+        return availability.current_problem()
+    except ImportError:
+        return ""
 
 
 @dataclass

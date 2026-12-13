@@ -35,7 +35,7 @@ PARTS = {
     "screen": ("Barra superior e janelas", "Estilo da barra, relógio e botões das janelas"),
     "dock": ("Dock", "Posição, tamanho, quando aparece e transparência"),
     "widgets": ("Widgets", "Troca os widgets da área de trabalho pelos do tema"),
-    "wallpaper": ("Papel de parede", "Em todas as telas (o Mural guarda os atuais no Voltar)"),
+    "wallpaper": ("Papel de parede", "Em todas as telas (\"Voltar ao anterior\" traz de volta os de agora)"),
 }
 
 DOCK_KEYS = (

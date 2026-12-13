@@ -11,7 +11,7 @@ gi.require_version("Adw", "1")
 from gi.repository import Adw, Gdk, GLib, Gtk
 
 from mylinux.design.components import Block, ListRow, box, button, dot, label, list_box
-from mylinux.today import watch
+from mylinux.today import availability, watch
 from mylinux.today.settings import TodaySettings
 from mylinux.today.settings_form import SettingsForm
 from mylinux.today.store import ANSWERED, AWAITING, DISMISSED, DONE, OPEN, REPLACED, REPLY
@@ -35,6 +35,10 @@ FILLED = "primary"
 SMALL = "small"
 DANGER = "danger"
 WARNING = "warning"
+
+NOT_READ = "O Ollama não respondeu, então as conversas não foram lidas. Os commits sem push foram conferidos."
+EMPTY = "Nenhuma tarefa aberta. Cada rodada que termina é lida pela IA local em até 2 minutos."
+EMPTY_WITHOUT_AI = "Nenhuma tarefa aberta. Sem o Ollama, as conversas não são lidas e nenhuma tarefa nova entra aqui."
 
 STATE_NAMES = {
     DONE: "feito",
@@ -72,6 +76,8 @@ class TodayPage(Adw.NavigationPage):
         self._open_project: str | None = None
         self._reading = False
         self._configured = True
+        self._ai_problem = ""
+        self._checking_ai = False
         self.narrow = False
 
         content = box(True, 16, "ml-content")
@@ -105,13 +111,39 @@ class TodayPage(Adw.NavigationPage):
 
     def refresh(self, force: bool = False) -> None:
         data = watch.read_summary()
-        configured = bool(TodaySettings.load().folders)
+        settings = TodaySettings.load()
+        configured = bool(settings.folders)
+        problem = self._ai_problem_for(settings.ollama_url) if configured else ""
         unchanged = self._last is not None and _without_time(data) == _without_time(self._last)
-        if not force and unchanged and configured == self._configured:
+        if not force and unchanged and configured == self._configured and problem == self._ai_problem:
             return
         self._last = data
         self._configured = configured
+        self._ai_problem = problem
         self._build(data)
+
+    def _ai_problem_for(self, url: str) -> str:
+        known = availability.checker.cached(url)
+        if known is not None:
+            return known
+        self._check_ai(url)
+        return self._ai_problem
+
+    def _check_ai(self, url: str) -> None:
+        if self._checking_ai:
+            return
+        self._checking_ai = True
+
+        def work() -> None:
+            availability.checker.check(url)
+            GLib.idle_add(finish)
+
+        def finish() -> bool:
+            self._checking_ai = False
+            self.refresh()
+            return False
+
+        threading.Thread(target=work, name="today-ai-check", daemon=True).start()
 
     def _toast(self, text: str) -> None:
         self._window.toast(text)
@@ -121,11 +153,13 @@ class TodayPage(Adw.NavigationPage):
             return
         self._reading = True
         self._toast("Lendo as conversas do Claude…")
+        url = TodaySettings.load().ollama_url
 
         def work() -> None:
             try:
-                watch.sweep(with_ai=True)
-                message = "Conversas lidas"
+                problem = availability.checker.check(url)
+                watch.sweep(with_ai=not problem)
+                message = NOT_READ if problem else "Conversas lidas"
             except Exception as exc:
                 message = f"Não deu para ler agora: {exc}"
             GLib.idle_add(finish, message)
@@ -208,7 +242,8 @@ class TodayPage(Adw.NavigationPage):
         if closed:
             self.grid.attach(self._resolved_block(closed), 0, row, COLUMNS, 1)
 
-    def _focus_block(self, tone: str, tag: str, title: str, supporting: str, primary: tuple | None) -> Gtk.Widget:
+    def _focus_block(self, tone: str, tag: str, title: str, supporting: str, primary: tuple | None,
+                     lines: int = 2) -> Gtk.Widget:
         block = Block(classes=("ml-focus",))
         content = box(True, 10)
         heading = box(False, 8)
@@ -216,7 +251,7 @@ class TodayPage(Adw.NavigationPage):
         heading.append(label(tag, "ml-focus-label"))
         content.append(heading)
         content.append(label(title, "ml-focus-title", lines=2, wrap=True))
-        content.append(label(supporting, "ml-focus-supporting", lines=2, wrap=True))
+        content.append(label(supporting, "ml-focus-supporting", lines=lines, wrap=True))
         buttons = box(False, 10, margin_top=4)
         if primary:
             buttons.append(button(primary[0], None, BUTTON, FILLED, on_click=primary[1]))
@@ -237,7 +272,13 @@ class TodayPage(Adw.NavigationPage):
             ("Escolher pastas", self.open_settings),
         )
 
+    def _ai_notice(self) -> Gtk.Widget:
+        return self._focus_block(WARNING, availability.TAG, availability.TITLE,
+                                 f"{self._ai_problem} {availability.STILL_WORKS}", None, lines=4)
+
     def _focus(self, replies: list[dict], unpushed: list[dict], mine: list[dict], data: dict) -> Gtk.Widget:
+        if self._ai_problem:
+            return self._ai_notice()
         read_at = f"Lido às {_clock(data.get('updated', time.time()))}"
         if replies:
             newest = replies[0]
@@ -292,8 +333,7 @@ class TodayPage(Adw.NavigationPage):
         block = Block(title, "calendar", None, "O que as conversas do Claude deixaram para você fazer. Feita e "
                                                "dispensar tiram da lista; o que tem comando, copie.")
         if not items:
-            block.append(label("Nenhuma tarefa aberta. Cada rodada que termina é lida pela IA local em até 2 minutos.",
-                               "ml-row-subtitle", lines=3, wrap=True))
+            block.append(label(EMPTY_WITHOUT_AI if self._ai_problem else EMPTY, "ml-row-subtitle", lines=3, wrap=True))
             return block
         count, more = self._shown("tasks", items, TASKS_SHOWN)
         rows = [self._task_row(item) for item in items[:count]]
@@ -367,7 +407,7 @@ class TodayPage(Adw.NavigationPage):
             text = "Mostrar menos" if expanded else f"Ver todos ({len(projects)})"
             action = (text, lambda: self._toggle("projects"))
         block = Block(f"Projetos · {len(projects)}", "grid", action,
-                      "As tarefas abertas de cada projeto. Toque num projeto para ver e fechar as dele.")
+                      "As tarefas abertas de cada projeto. Clique num projeto para ver e fechar as dele.")
         flow = Gtk.FlowBox(selection_mode=Gtk.SelectionMode.NONE, homogeneous=True, column_spacing=10, row_spacing=10,
                            min_children_per_line=2, max_children_per_line=4)
         for name, items in projects if expanded else projects[:PROJECTS_SHOWN]:
@@ -383,7 +423,7 @@ class TodayPage(Adw.NavigationPage):
         def clicked(*_args) -> None:
             if not asked["once"]:
                 asked["once"] = True
-                dismiss.set_label("Toque de novo para dispensar todas")
+                dismiss.set_label("Clique de novo para dispensar todas")
                 return
             self._mark([item["id"] for item in items], DISMISSED,
                        _plural(len(items), "tarefa dispensada", "tarefas dispensadas"))

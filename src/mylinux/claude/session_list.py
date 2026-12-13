@@ -49,7 +49,7 @@ class SessionList(Gtk.ScrolledWindow):
         self._body.append(self._focus(waiting, working))
         self._group("waiting", "Esperando você", "chat", waiting, WARNING,
                     "Sessões paradas no fim de uma rodada: o Claude terminou e espera a sua resposta. "
-                    "Toque para ler e responder.")
+                    "Clique para ler e responder.")
         self._group("working", "Trabalhando agora", "bolt", working, ACCENT)
         self._group("finished", "Rodadas que terminaram", "verify", finished, "",
                     "As rodadas sem janela (claude -p) ficam aqui por 24 horas.")

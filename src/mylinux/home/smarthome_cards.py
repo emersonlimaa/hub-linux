@@ -23,6 +23,7 @@ UNLIT_BULB = "#fff1d6"
 UNLIT_DEVICE = "#9ba1ab"
 NO_ACCOUNT = "Conecte a conta da casa para ver as luzes e o ar aqui."
 NO_DEVICES = "Nenhuma luz nem ar nas contas da casa."
+SMARTHOME = "smarthome"
 
 
 def _popover_title(text: str, **props) -> Gtk.Label:
@@ -102,7 +103,7 @@ class LightCard:
         toggle_class(block, "unresponsive", not light.reachable)
         self._paint_brightness(cards, light)
         self._paint_color(cards, light, lit)
-        block.set_tooltip_text(f"{light.name}: toque para {'apagar' if lit else 'acender'}")
+        block.set_tooltip_text(f"{light.name}: clique para {'apagar' if lit else 'acender'}")
         self.lamp.set_tooltip_text("Apagar" if lit else "Acender")
 
     def _paint_brightness(self, cards: "SmarthomeCards", light: data.Light) -> None:
@@ -230,9 +231,23 @@ class SmarthomeCards:
         self._lights: dict[str, LightCard] = {}
         self.ac = AcCard(self)
         page.add_card("ac", self.ac.block, self.ac.content)
-        empty = Block("Casa", "light", on_tap=lambda: window.show_page("smarthome"))
+        empty = Block("Casa", "light", on_tap=self.open_smarthome)
+        content = box(True, 12, vexpand=True, valign=Gtk.Align.CENTER)
         self.empty_text = label(NO_ACCOUNT, "ml-row-subtitle", lines=3, wrap=True)
-        page.add_card("smarthome", empty, self.empty_text)
+        content.append(self.empty_text)
+        self.add_button = button("Adicionar dispositivo", "plus", "ml-button", "primary", icon_size=16,
+                                 on_click=lambda: self.open_smarthome(add=True))
+        self.open_button = button("Abrir a Casa", "arrow", "ml-button", icon_size=16, on_click=self.open_smarthome)
+        for widget in (self.add_button, self.open_button):
+            widget.set_halign(Gtk.Align.START)
+            content.append(widget)
+        page.add_card(SMARTHOME, empty, content)
+
+    def open_smarthome(self, add: bool = False) -> None:
+        self.window.show_page(SMARTHOME)
+        smarthome_page = self.window.feature_page(SMARTHOME) if add else None
+        if smarthome_page is not None:
+            smarthome_page.open_add()
 
     def light_card_ids(self) -> list[str]:
         return [LIGHT_PREFIX + light_id for light_id in self._lights]
@@ -268,9 +283,11 @@ class SmarthomeCards:
         if fresh.ac is not None:
             self.ac.paint(fresh.ac)
         empty = not fresh.lights and fresh.ac is None
-        visible["smarthome"] = empty
+        visible[SMARTHOME] = empty
         if empty:
             self.empty_text.set_label(fresh.error or (NO_DEVICES if fresh.has_account else NO_ACCOUNT))
+            self.add_button.set_visible(not fresh.has_connections)
+            self.open_button.set_visible(fresh.has_connections)
 
     def _light(self, light_id: str) -> data.Light | None:
         return next((light for light in self.smarthome.lights if light.id == light_id), None)

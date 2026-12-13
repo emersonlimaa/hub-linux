@@ -106,10 +106,14 @@ def voice_icon(info: dict) -> str:
     return "microphone-disabled-symbolic"
 
 
-def models_note(url: str) -> str:
-    if local_ai.is_local(url):
+def models_note(url: str, installed=local_ai.ollama_installed, startable=local_ai.user_unit_exists) -> str:
+    if not local_ai.is_local(url):
+        return f"O Ollama em {url} não respondeu."
+    if not installed():
+        return "O Ollama não está instalado neste PC: sem ele, a IA do PC não entende os pedidos (veja ollama.com)."
+    if startable():
         return "O Ollama está parado: liga sozinho no primeiro pedido."
-    return f"O Ollama em {url} não respondeu."
+    return "O Ollama está parado: ligue com sudo systemctl start ollama (ou ollama serve num terminal)."
 
 
 class AiSection:
@@ -161,12 +165,13 @@ class AiSection:
                 path, body, timeout, start=lambda: False))
         except Exception:
             names = []
-        GLib.idle_add(self._models_loaded, names)
+        note = "" if names else models_note(local_ai.Settings.load().url)
+        GLib.idle_add(self._models_loaded, names, note)
 
-    def _models_loaded(self, names: list[str]) -> bool:
+    def _models_loaded(self, names: list[str], note: str) -> bool:
         self._models = names
         self.refresh()
-        self.model_row.set_subtitle("" if names else models_note(local_ai.Settings.load().url))
+        self.model_row.set_subtitle(note)
         return GLib.SOURCE_REMOVE
 
     def _toggled(self, row, _param) -> None:

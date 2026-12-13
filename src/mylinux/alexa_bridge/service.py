@@ -45,7 +45,7 @@ COMMAND = "command"
 LEVEL = "level"
 ERROR = "error"
 
-NOT_PREPARED = "A ponte não está preparada: na página PC na Alexa, toque em Preparar."
+NOT_PREPARED = "A ponte não está preparada: na página PC na Alexa, clique em Preparar."
 SERVICE_DOWN = "O serviço do MyLinux não está rodando: a ponte abre quando ele voltar."
 
 

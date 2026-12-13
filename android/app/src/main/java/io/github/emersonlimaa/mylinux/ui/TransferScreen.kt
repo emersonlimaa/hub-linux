@@ -140,7 +140,7 @@ fun TransferScreen(
                 ) {
                     item(key = "send") { AutoSendSection(autoSend, actions) }
                     if (!view.list.storing) {
-                        item(key = "paused") { Note("O PC não está guardando o que é copiado nele. Para voltar, ligue a chave na página Área de transferência do MyLinux.") }
+                        item(key = "paused") { Note("O PC não está guardando o que é copiado nele. Para guardar, ligue \"Guardar o que eu copio no PC\" em PC › Transferência, no MyLinux do PC.") }
                     }
                     if (view.list.items.isEmpty()) {
                         item(key = "empty") {

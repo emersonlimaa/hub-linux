@@ -29,7 +29,7 @@ at the top. Press **Ctrl+K** anywhere to ask the PC for something.
 ### Início (Home)
 
 One screen with the PC and your day: processor, NVIDIA GPU, memory and storage rings, uptime and the active routine,
-the music that is playing, the air conditioner and the lights, servers that are up, your routines as one-tap scenes,
+the music that is playing, the air conditioner and the lights, servers that are up, your routines as one-click scenes,
 today's tasks and active downloads. An alert card appears when a server goes down. Every card can be resized.
 
 ### PC
@@ -95,6 +95,8 @@ today's tasks and active downloads. An alert card appears when a server goes dow
 - **Pedir e voz** (ask and voice): type or say what you want, in Portuguese ("abre o YouTube", "muta o PC", "acende a
   luz da sala"), and the PC does it. Requests are understood by rules first, then by a local model in Ollama; Claude
   Code can be used for web searches. The PC microphone can listen for a wake word with Whisper running locally.
+  Without Ollama or Claude Code, it still opens addresses (`youtube.com`) and apps by their exact name, controls the
+  smart home and runs the fixed commands (mute, volume, music, lock, suspend, routines).
 
 ### The phone app
 
@@ -162,7 +164,9 @@ tools/install-local.sh
 
 `tools/install-local.sh` installs MyLinux with `pipx` (using the system PyGObject), adds the **MyLinux** and
 **Celular** launchers and the icon, installs and enables the GNOME Shell extension, and turns on the background service
-(`mylinux.service`, a systemd user unit) when a feature needs it.
+(`mylinux.service`, a systemd user unit) when a feature needs it. On a fresh system `pipx` warns that `~/.local/bin` is
+not on your PATH: you can ignore it, because Ubuntu adds that folder to the PATH when you log in, so the `mylinux`
+command works after the next step.
 
 **Log out and log back in once** after the first install. GNOME Shell only loads a new extension when the session
 starts. Later updates of the extension's code are swapped in while the session is running.
@@ -213,8 +217,9 @@ git pull
 tools/install-local.sh
 ```
 
-If you installed the Monitor helper, run `sudo tools/install-helper.sh` again after each update so it matches the new
-version. You only need to log out again if the extension's loader changed; MyLinux tells you when.
+Close the MyLinux window before updating, or reopen it afterwards, so it runs the new version. If you installed the
+Monitor helper, run `sudo tools/install-helper.sh` again after each update so it matches the new version. You only
+need to log out again if the extension's loader changed; MyLinux tells you when.
 
 ### Uninstall
 
@@ -228,6 +233,7 @@ pipx uninstall mylinux
 rm ~/.local/share/applications/io.github.emersonlimaa.MyLinux*.desktop
 rm ~/.local/share/icons/hicolor/*/apps/mylinux.png
 rm -r ~/.config/mylinux ~/.local/share/mylinux ~/.cache/mylinux
+dconf reset -f /org/gnome/shell/extensions/mylinux/
 ```
 
 Dock folders, web apps and routine shortcuts are `.desktop` files starting with `mylinux-` in
@@ -270,6 +276,9 @@ After that the phone reaches the PC by itself, even if the PC's address changes.
 MyLinux has no account and no telemetry. Settings and data stay in `~/.config/mylinux`, `~/.local/share/mylinux` and
 `~/.cache/mylinux`. Passwords, tokens and keys you enter (smart-home connections, download managers, servers) are kept
 in files only your user can read (mode 0600). For paired phones the PC keeps only a hash of each token.
+
+The **clipboard history** (PC › Transferência) is off until you turn it on. When on, what you copy on the PC is kept in
+`~/.local/share/mylinux/transfer`, up to 100 items, and shared only with your paired phones.
 
 **Remote control** is off until you turn it on. When on, it listens on TCP port 47380 with TLS (a self-signed
 certificate that the phone pins), announces itself on the local network with mDNS, and only answers paired phones.

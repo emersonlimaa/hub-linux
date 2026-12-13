@@ -118,3 +118,10 @@ def test_phone_that_refuses_becomes_an_error(tmp_path):
 
     with pytest.raises(PhoneError, match="recusou"):
         share.share(video, "instagram", run=run)
+
+
+def test_state_without_adb_says_so_in_portuguese():
+    def no_adb(command, **_kwargs):
+        raise FileNotFoundError(2, "No such file or directory", "adb")
+
+    assert share.state(run=no_adb) == {"connected": False, "error": share.ADB_MISSING}

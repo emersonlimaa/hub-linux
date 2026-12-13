@@ -31,8 +31,8 @@ class PowerAction:
 POWER_ACTIONS = (
     PowerAction(LOCK, "lock", "Bloquear a tela", "bloquear"),
     PowerAction("suspend", "moon", "Suspender (acorda no teclado)", "suspender"),
-    PowerAction("restart", "restart", "Reiniciar (toque duas vezes)", "reiniciar"),
-    PowerAction("turn_off", "power", "Desligar (toque duas vezes)", "desligar"),
+    PowerAction("restart", "restart", "Reiniciar (clique duas vezes)", "reiniciar"),
+    PowerAction("turn_off", "power", "Desligar (clique duas vezes)", "desligar"),
 )
 
 
@@ -62,6 +62,7 @@ class PcCard:
         self.memory_ring, self.disk_ring = Ring("Memória"), Ring("Armazenamento")
         for ring in (self.cpu_ring, self.gpu_ring, self.memory_ring, self.disk_ring):
             rings.append(ring)
+        self.gpu_ring.set_visible(readings.has_gpu_reader())
         self.content.append(rings)
         self.content.append(self._footer())
         self.cpu_ring.set_tooltip_text(self._cpu_name)
@@ -131,7 +132,7 @@ class PcCard:
             return
         self._pending = (action.id, now)
         self._power_buttons[action.id].add_css_class(CONFIRM_CLASS)
-        self._window.toast(f"Toque de novo para {action.verb} o PC")
+        self._window.toast(f"Clique de novo para {action.verb} o PC")
         GLib.timeout_add(int(CONFIRM_S * 1000), lambda: self._forget(action.id, now))
 
     def _forget(self, action_id: str, tapped_at: float) -> bool:

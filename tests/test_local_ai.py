@@ -159,7 +159,7 @@ def test_stopped_local_ollama_is_started_once():
         raise urllib.error.URLError(ConnectionRefusedError(111, "Connection refused"))
 
     with pytest.raises(LocalAIError, match="não está respondendo"):
-        local_ai.call("/api/tags", request=down, start=lambda: False)
+        local_ai.call("/api/tags", request=down, start=lambda: False, installed=lambda: True)
 
 
 def test_stopped_local_ollama_explains_how_to_start_it():
@@ -167,7 +167,22 @@ def test_stopped_local_ollama_explains_how_to_start_it():
         raise urllib.error.URLError(ConnectionRefusedError(111, "Connection refused"))
 
     with pytest.raises(LocalAIError, match="systemctl start ollama"):
-        local_ai.call("/api/tags", request=down, start=lambda: False)
+        local_ai.call("/api/tags", request=down, start=lambda: False, installed=lambda: True)
+
+
+def test_missing_ollama_says_it_is_not_installed_and_what_still_works():
+    def down(url, body=None, timeout=None):
+        raise urllib.error.URLError(ConnectionRefusedError(111, "Connection refused"))
+
+    with pytest.raises(LocalAIError) as error:
+        local_ai.call("/api/tags", request=down, start=lambda: False, installed=lambda: False)
+    assert "não está instalado" in str(error.value) and "youtube.com" in str(error.value)
+    assert "systemctl" not in str(error.value)
+
+
+def test_ollama_is_found_on_the_path():
+    assert local_ai.ollama_installed(which=lambda name: "/usr/local/bin/ollama" if name == "ollama" else None)
+    assert not local_ai.ollama_installed(which=lambda name: None)
 
 
 def test_only_a_user_ollama_unit_is_started():

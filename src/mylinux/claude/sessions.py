@@ -5,6 +5,7 @@ import hashlib
 import json
 import logging
 import os
+import shutil
 import threading
 import time
 from pathlib import Path
@@ -36,8 +37,20 @@ NO_HOOK = (
     "O gancho do MyLinux no Claude Code está desligado: a mensagem fica esperando. "
     f"Para ligar, no terminal do PC: {INSTALL_HOOK}."
 )
+NO_CLAUDE = (
+    "O Claude Code não está instalado neste PC. Instale e entre na sua conta (docs.anthropic.com/claude-code); "
+    f"depois, no terminal do PC: {INSTALL_HOOK}."
+)
 ANSWER_TIP = " Um “sim” solto a uma pergunta dela o Claude Code não conta como resposta sua: escreva o pedido inteiro."
 STOPPED_NOTE = "A sessão está parada esperando você: "
+
+
+def claude_installed(home: Path | None = None, which=shutil.which) -> bool:
+    return resume.claude_binary(home) is not None or which("claude") is not None
+
+
+def hook_alert(installed: bool | None = None) -> str:
+    return NO_HOOK if (claude_installed() if installed is None else installed) else NO_CLAUDE
 
 
 class Refused(Exception):
@@ -137,7 +150,7 @@ class Claude:
     def sessions(self) -> dict:
         found = self._sessions()
         hook = all(self.hook_installed(config) for config in ({s.config for s in found} or {""}))
-        return {"sessions": [self.card(s) for s in found], "hook": hook, "alert": None if hook else NO_HOOK}
+        return {"sessions": [self.card(s) for s in found], "hook": hook, "alert": None if hook else hook_alert()}
 
     def detail(self, session_id: str, since: int | None = None, generation: str | None = None,
                wait: float = 0, version: str = "") -> dict:

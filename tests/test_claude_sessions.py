@@ -743,3 +743,16 @@ def test_remote_routes(remote_with_claude, claude):
     assert call(remote, "POST", f"/claude/{S_CLOSED}/reply", {"text": "hello"}, token=token)[0] == 404
     assert call(remote, "GET", "/claude/..%2F..%2Fetc", token=token)[0] == 404
     assert call(remote, "POST", "/claude/abc/reply", {"text": "hello"}, token=token)[0] == 404
+
+
+def test_alert_says_claude_code_is_missing_before_asking_for_the_hook(tmp_path):
+    assert not sessions.claude_installed(tmp_path, which=lambda name: None)
+    binary = tmp_path / ".local" / "bin" / "claude"
+    binary.parent.mkdir(parents=True)
+    binary.write_text("#!/bin/sh\n")
+    binary.chmod(0o755)
+    assert sessions.claude_installed(tmp_path, which=lambda name: None)
+    assert sessions.claude_installed(tmp_path / "other", which=lambda name: "/usr/bin/claude")
+    assert sessions.hook_alert(installed=False) == sessions.NO_CLAUDE
+    assert sessions.hook_alert(installed=True) == sessions.NO_HOOK
+    assert "não está instalado" in sessions.NO_CLAUDE and sessions.INSTALL_HOOK in sessions.NO_CLAUDE

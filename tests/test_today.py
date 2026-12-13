@@ -3,11 +3,12 @@ import logging
 import socket
 import subprocess
 import threading
+import time
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
 import pytest
 
-from mylinux.today import collect, settings, sources, summary, watch
+from mylinux.today import availability, collect, settings, sources, summary, watch
 from mylinux.today.ollama import Ollama, OllamaUnavailable, is_local
 from mylinux.today.settings import TodaySettings
 from mylinux.today.store import (ANSWERED, AWAITING, DONE, OPEN, REPLACED, REPLY, TASK, Reading, Store, install_key,
@@ -26,6 +27,7 @@ def isolated(tmp_path, monkeypatch):
     monkeypatch.setattr(watch, "cache", lambda: tmp_path / "cache" / "today.json")
     monkeypatch.setenv("CLAUDE_CONFIG_DIR", str(tmp_path / "claude"))
     monkeypatch.setattr(watch, "game_running", lambda: False)
+    monkeypatch.setattr(availability, "checker", availability.Checker(check=lambda url: ""))
 
 
 def write_run(file, session, cwd, text, when="2026-11-16T12:00:00Z", uuid="u"):
@@ -561,3 +563,117 @@ def test_today_page_builds_from_the_summary(tmp_path):
     for key in ("tasks", "replies", "resolved", "projects"):
         page._toggle(key)
     assert page._expanded == {"tasks", "replies", "resolved", "projects"}
+
+
+class Answering:
+    def __init__(self, url):
+        pass
+
+    def ping(self):
+        pass
+
+
+class Silent(Answering):
+    def ping(self):
+        raise OllamaUnavailable()
+
+
+def test_availability_explains_why_the_list_is_not_read():
+    here, elsewhere = "http://127.0.0.1:11434", "http://192.0.2.10:11434"
+    assert availability.probe(here, client=Answering, installed=lambda: False) == ""
+    missing = availability.probe(here, client=Silent, installed=lambda: False)
+    assert "não está instalado" in missing and "ollama.com" in missing and "Endereço do Ollama" in missing
+    stopped = availability.probe(here, client=Silent, installed=lambda: True)
+    assert "sudo systemctl start ollama" in stopped
+    away = availability.probe(elsewhere, client=Silent, installed=lambda: False)
+    assert elsewhere in away and "Endereço do Ollama" in away and "não está instalado" not in away
+
+
+def test_availability_asks_the_real_ollama(fake_ollama):
+    _server, url = fake_ollama
+    assert availability.probe(url) == ""
+    assert "não está respondendo" in availability.probe(f"http://127.0.0.1:{closed_port()}", installed=lambda: True)
+
+
+def test_availability_is_checked_again_after_a_minute():
+    calls, now = [], [0.0]
+    checker = availability.Checker(check=lambda url: calls.append(url) or "fora", clock=lambda: now[0])
+    assert checker.cached("u") is None
+    assert checker.problem("u") == "fora" and checker.cached("u") == "fora" and calls == ["u"]
+    now[0] = availability.RECHECK_S
+    assert checker.cached("u") is None
+    checker.problem("u")
+    checker.problem("v")
+    assert calls == ["u", "u", "v"]
+
+
+def test_availability_only_matters_with_project_folders(monkeypatch):
+    monkeypatch.setattr(availability, "checker", availability.Checker(check=lambda url: f"sem {url}"))
+    assert availability.current_problem() == ""
+    save_settings(folders=["/projetos"], ollama_url="http://192.0.2.10:11434")
+    assert availability.current_problem() == "sem http://192.0.2.10:11434"
+
+
+def label_texts(widget):
+    from gi.repository import Gtk
+
+    texts = []
+    child = widget.get_first_child()
+    while child is not None:
+        if isinstance(child, Gtk.Label):
+            texts.append(child.get_label())
+        texts.extend(label_texts(child))
+        child = child.get_next_sibling()
+    return texts
+
+
+def test_today_page_warns_while_ollama_is_unavailable(tmp_path, monkeypatch):
+    gtk_ready()
+    from gi.repository import GLib
+
+    from mylinux.today.page import EMPTY_WITHOUT_AI, NOT_READ, TodayPage
+
+    url = f"http://127.0.0.1:{closed_port()}"
+    save_settings(folders=[str(tmp_path)], ollama_url=url)
+    silent = availability.Checker(check=lambda checked: f"Sem Ollama em {checked}.")
+    monkeypatch.setattr(availability, "checker", silent)
+    availability.checker.check(url)
+    watch.write_cache(summary.build(Store(), [sources.Unpushed("site", 2)], NOW))
+    window = FakeWindow()
+    page = TodayPage(window)
+    page.refresh()
+    texts = label_texts(page.grid)
+    assert availability.TITLE in texts and f"Sem Ollama em {url}. {availability.STILL_WORKS}" in texts
+    assert "Push esperando o seu ok" in texts and EMPTY_WITHOUT_AI in texts
+
+    sweeps = []
+    monkeypatch.setattr(watch, "sweep", lambda **options: sweeps.append(options) or {})
+    page.read_now()
+    deadline = time.monotonic() + 5
+    while NOT_READ not in window.toasts and time.monotonic() < deadline:
+        GLib.MainContext.default().iteration(False)
+    assert sweeps == [{"with_ai": False}] and NOT_READ in window.toasts
+
+    monkeypatch.setattr(availability, "checker", availability.Checker(check=lambda checked: ""))
+    availability.checker.check(url)
+    page.refresh()
+    assert availability.TITLE not in label_texts(page.grid)
+
+
+def test_connection_report_tells_when_ollama_is_missing_here():
+    from mylinux.today.ollama import OllamaUnavailable
+    from mylinux.today.settings_form import connection_report
+
+    class Down:
+        def __init__(self, url):
+            pass
+
+        def models(self):
+            raise OllamaUnavailable()
+
+    missing = connection_report("http://127.0.0.1:11434", "gemma4:12b-it-qat", client=Down, ollama_here=lambda: False)
+    assert "não está instalado" in missing and "ollama pull gemma4:12b-it-qat" in missing
+    stopped = connection_report("http://127.0.0.1:11434", "m", client=Down, ollama_here=lambda: True)
+    assert stopped == "Sem resposta do Ollama em http://127.0.0.1:11434."
+    remote = connection_report("http://192.0.2.10:11434", "m", client=Down, ollama_here=lambda: False)
+    assert remote == "Sem resposta do Ollama em http://192.0.2.10:11434."

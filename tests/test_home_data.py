@@ -61,9 +61,13 @@ def test_read_and_control_through_the_registry(monkeypatch):
 
     class Registry:
         linked = True
+        connections: list = []
 
         def is_linked(self):
             return self.linked
+
+        def providers(self):
+            return self.connections
 
         def list(self, fresh=False):
             return _listing()
@@ -79,8 +83,12 @@ def test_read_and_control_through_the_registry(monkeypatch):
     assert data.send_to_smarthome("l1", "brightness", 30) is None
     assert data.send_to_smarthome("broken", "turn_on") == "A lâmpada não respondeu"
     assert sent == [("l1", "brightness", 30)]
+    assert data.read_smarthome().has_connections
     registry.linked = False
-    assert data.read_smarthome().has_account is False
+    unlinked = data.read_smarthome()
+    assert unlinked.has_account is False and unlinked.has_connections is False
+    registry.connections = ["alexa"]
+    assert data.read_smarthome().has_connections
 
     def missing():
         raise ImportError("no registry")
@@ -141,6 +149,16 @@ def test_today_items_for_today_first(tmp_path, monkeypatch):
     assert items[1]["type"] == "reply" and total == 2
     monkeypatch.setattr(watch, "cache", lambda: tmp_path / "missing.json")
     assert data.read_today() == ([], 0)
+
+
+def test_today_problem_comes_from_the_ollama_check(tmp_path, monkeypatch):
+    from mylinux.today import availability, settings
+
+    monkeypatch.setattr(settings, "settings_path", lambda: tmp_path / "today.json")
+    monkeypatch.setattr(availability, "checker", availability.Checker(check=lambda url: "sem resposta"))
+    assert data.read_today_problem() == ""
+    settings.TodaySettings(folders=[str(tmp_path)]).save()
+    assert data.read_today_problem() == "sem resposta"
 
 
 def test_downloading_sums_what_runs():

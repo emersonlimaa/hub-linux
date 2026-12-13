@@ -883,7 +883,7 @@ class Api:
         if not isinstance(on, bool):
             raise ApiError(400, "falta on (true ou false)")
         if on and not voice.ready():
-            raise ApiError(409, "a voz do PC não está preparada: no PC, abra Pedir ao PC e toque em Preparar")
+            raise ApiError(409, "a voz do PC não está preparada: no PC, abra Pedir ao PC e clique em Preparar")
         voice.set_enabled(on)
         return voice.summary()
 

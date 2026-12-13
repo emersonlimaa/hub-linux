@@ -4,6 +4,7 @@ import json
 import logging
 import os
 import re
+import shutil
 import subprocess
 import time
 import urllib.error
@@ -25,6 +26,8 @@ START_WAIT_S = 20
 OLLAMA_UNIT = "ollama.service"
 NOT_RESPONDING = "A IA do PC (Ollama) não está respondendo."
 START_HINT = " Ligue o Ollama: sudo systemctl start ollama (ou ollama serve num terminal)."
+NOT_INSTALLED = ("A IA do PC usa o Ollama, que não está instalado neste PC (veja ollama.com). Até lá, escreva o "
+                 "endereço do site (youtube.com) ou o nome do app.")
 MAX_STEPS = 5
 MAX_SEARCH = 300
 KEEP_ALIVE = "2m"
@@ -267,7 +270,11 @@ def _refused(exc: BaseException) -> bool:
     return isinstance(reason, ConnectionRefusedError | FileNotFoundError) or "refused" in str(reason).lower()
 
 
-def _user_unit_exists(run) -> bool:
+def ollama_installed(which=shutil.which) -> bool:
+    return which("ollama") is not None
+
+
+def user_unit_exists(run=subprocess.run) -> bool:
     return run(["systemctl", "--user", "cat", OLLAMA_UNIT], capture_output=True, timeout=10).returncode == 0
 
 
@@ -275,7 +282,7 @@ def start_ollama(base_url: str = DEFAULT_URL, run=subprocess.run, request=None, 
                  sleep=time.sleep) -> bool:
     request = request or _request
     try:
-        if not _user_unit_exists(run):
+        if not user_unit_exists(run):
             return False
         run(["systemctl", "--user", "start", OLLAMA_UNIT], capture_output=True, timeout=15)
     except (OSError, subprocess.SubprocessError):
@@ -303,8 +310,16 @@ def _http_error(exc: urllib.error.HTTPError, body: dict | None) -> LocalAIError:
     return LocalAIError(f"A IA do PC deu erro: {detail or exc.code}")
 
 
+def _not_responding(local_and_stopped: bool, installed) -> LocalAIError:
+    if not local_and_stopped:
+        return LocalAIError(NOT_RESPONDING)
+    if not installed():
+        return LocalAIError(NOT_INSTALLED)
+    return LocalAIError(NOT_RESPONDING + START_HINT)
+
+
 def call(path: str, body: dict | None = None, timeout: float = TIMEOUT_S, request=None, start=None,
-         base_url: str | None = None) -> dict:
+         base_url: str | None = None, installed=ollama_installed) -> dict:
     request = request or _request
     base = base_url or Settings.load().url
     start = start or (lambda: start_ollama(base))
@@ -319,7 +334,7 @@ def call(path: str, body: dict | None = None, timeout: float = TIMEOUT_S, reques
             local_and_stopped = _refused(exc) and is_local(base)
             if attempt == 1 and local_and_stopped and start():
                 continue
-            raise LocalAIError(NOT_RESPONDING + (START_HINT if local_and_stopped else "")) from None
+            raise _not_responding(local_and_stopped, installed) from None
         except ValueError:
             raise LocalAIError("A IA do PC respondeu algo que não é JSON.") from None
     raise LocalAIError(NOT_RESPONDING)

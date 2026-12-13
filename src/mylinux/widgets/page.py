@@ -31,6 +31,7 @@ QUICK = {
 HINT = (
     "Arraste um widget para mudar de lugar: ele gruda nas bordas e no centro. Dois cliques numa tela mostram só ela."
 )
+EMPTY_HINT = "Nenhum widget ainda: clique no + no alto, à direita, para adicionar o primeiro."
 ALL_SCREENS = "all"
 TODO_EVENTS = (
     Gio.FileMonitorEvent.CHANGES_DONE_HINT,
@@ -111,8 +112,12 @@ class WidgetsPage(Adw.NavigationPage):
         return box
 
     def _map_area(self) -> Gtk.Box:
+        titles = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=4, hexpand=True, valign=Gtk.Align.CENTER)
+        titles.append(Gtk.Label(label="Área de trabalho", xalign=0, css_classes=["title-4"]))
+        self._empty_hint = Gtk.Label(label=EMPTY_HINT, xalign=0, wrap=True, css_classes=["dim-label"])
+        titles.append(self._empty_hint)
         heading = Gtk.Box(spacing=12)
-        heading.append(Gtk.Label(label="Área de trabalho", xalign=0, hexpand=True, css_classes=["title-4"]))
+        heading.append(titles)
         heading.append(self._tabs)
 
         frame = Gtk.Frame(child=self._map)
@@ -211,6 +216,7 @@ class WidgetsPage(Adw.NavigationPage):
         for row in self._rows:
             self._list_group.remove(row)
         self._rows = []
+        self._empty_hint.set_visible(not self._widgets)
 
         if not self._widgets:
             empty = Adw.ActionRow(title="Nenhum widget ainda", subtitle="Use o + no alto para adicionar.")

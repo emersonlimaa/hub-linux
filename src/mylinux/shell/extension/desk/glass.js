@@ -49,6 +49,7 @@ export class Glass {
         this.actor.add_child(this._clone);
         this._corners = new RoundedCorners();
         this.actor.add_effect(this._corners);
+        this.actor.connect('destroy', () => this._actorGone());
         this._laterId = 0;
     }
 
@@ -109,13 +110,22 @@ export class Glass {
         }
     }
 
-    destroy() {
+    _stopFollowing() {
         if (this._laterId) {
             global.compositor.get_laters().remove(this._laterId);
             this._laterId = 0;
         }
         this._widget?.disconnectObject(this);
         this._widget = null;
+    }
+
+    _actorGone() {
+        this._stopFollowing();
+        this.actor = null;
+    }
+
+    destroy() {
+        this._stopFollowing();
         this.actor?.destroy();
         this.actor = null;
     }

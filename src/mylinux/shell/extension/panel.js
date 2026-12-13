@@ -1,3 +1,4 @@
+import GLib from 'gi://GLib';
 import Shell from 'gi://Shell';
 
 import * as Main from 'resource:///org/gnome/shell/ui/main.js';
@@ -34,16 +35,32 @@ export class PanelStyler {
         this._interface = interfaceSettings();
         this._settings.connectObject('changed::panel', () => this._apply(), this);
         this._interface.connectObject('changed::color-scheme', () => this._apply(), this);
+        Main.overview.connectObject('hidden', () => this._applyAfterOverview(), this);
         this._apply();
     }
 
     destroy() {
         this._settings.disconnectObject(this);
         this._interface.disconnectObject(this);
+        Main.overview.disconnectObject(this);
+        if (this._idleId) {
+            GLib.source_remove(this._idleId);
+            this._idleId = 0;
+        }
         this._settings = null;
         this._interface = null;
         Main.panel.style = null;
         this._setBlur(false);
+    }
+
+    _applyAfterOverview() {
+        if (this._idleId)
+            return;
+        this._idleId = GLib.idle_add(GLib.PRIORITY_DEFAULT_IDLE, () => {
+            this._idleId = 0;
+            this._apply();
+            return GLib.SOURCE_REMOVE;
+        });
     }
 
     _apply() {

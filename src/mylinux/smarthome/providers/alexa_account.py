@@ -29,7 +29,7 @@ COOKIES_MAX_AGE_S = 3 * 24 * 3600
 CSRF_PAGES = ("/api/language", "/spa/index.html", "/templates/oobe/d-device-pick.handlebars", "/api/strings",
               "/api/devices-v2/device?cached=false")
 TIMEOUT_S = 20
-SIGN_IN_AGAIN = "A Amazon pediu para entrar de novo: abra Casa no MyLinux do PC e toque em Entrar de novo."
+SIGN_IN_AGAIN = "A Amazon pediu para entrar de novo: abra Casa no MyLinux do PC e clique em Entrar de novo."
 
 
 class AccountError(Exception):

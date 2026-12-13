@@ -5,7 +5,8 @@ from pathlib import Path
 
 from mylinux.design.data import AC_MODE, AcMode
 
-GB = 1000 ** 3
+GB = 1024 ** 3
+TB = 1024 * GB
 TB_FROM = 2000 * GB
 
 
@@ -21,7 +22,7 @@ def short_duration(seconds: float) -> str:
 def used_of(used: float, total: float) -> str:
     if not total:
         return ""
-    unit, base = ("TB", 1000 * GB) if total >= TB_FROM else ("GB", GB)
+    unit, base = ("TB", TB) if total >= TB_FROM else ("GB", GB)
     decimals = 1 if total / base < 100 else 0
 
     def number(value: float) -> str:

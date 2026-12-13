@@ -65,3 +65,7 @@ def test_tiles_are_packed_side_by_side(grid):
     assert tops[:columns] == [tops[0]] * columns and tops[columns] > tops[0]
     assert [round(b - a) for a, b in zip(lefts, lefts[1:columns])] == [item + TILE_SPACING] * (columns - 1)
     assert columns >= 5
+
+
+def test_grid_reports_no_horizontal_baseline(grid):
+    assert tuple(grid.widget.do_measure(Gtk.Orientation.HORIZONTAL, -1))[2:] == (-1, -1)

@@ -315,7 +315,8 @@ have pulled can be chosen.
 
 When the address is on this PC and Ollama is not answering, Pedir ao PC starts it only if you have a systemd **user**
 unit for it (`ollama.service` under `systemctl --user`). Otherwise the error tells you to start it yourself:
-`sudo systemctl start ollama` (the service Ollama's installer creates) or `ollama serve` in a terminal.
+`sudo systemctl start ollama` (the service Ollama's installer creates) or `ollama serve` in a terminal. Hoje never
+starts Ollama: while it does not answer, the Hoje page and the "Para hoje" card on Início show a notice with what to do.
 
 **On this PC:**
 

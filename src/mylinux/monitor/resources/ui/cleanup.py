@@ -17,6 +17,13 @@ LOADING = "loading"
 LIST = "list"
 
 
+def selected_text(count: int, size: int) -> str:
+    if not count:
+        return "nada marcado"
+    marked = "1 item marcado" if count == 1 else f"{count} itens marcados"
+    return f"{marked} · cerca de {fmt_bytes(size)}"
+
+
 def _measuring_group() -> Gtk.Widget:
     group = Adw.PreferencesGroup()
     row = Adw.ActionRow(title="Ainda medindo…", subtitle_lines=2,
@@ -146,8 +153,7 @@ class CleanupPage(Gtk.Box):
     def _update_selected(self) -> None:
         chosen = self._selected()
         total = sum(i.size for i in chosen)
-        self.selected_label.set_label(f"{len(chosen)} itens marcados · cerca de {fmt_bytes(total)}"
-                                      if chosen else "nada marcado")
+        self.selected_label.set_label(selected_text(len(chosen), total))
         self.run_button.set_sensitive(bool(chosen))
 
     def _confirm(self) -> None:

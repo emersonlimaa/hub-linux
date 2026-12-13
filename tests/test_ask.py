@@ -345,3 +345,13 @@ def test_pc_page_lists_and_sends(store, monkeypatch, tmp_path):
     assert status_line(store.items()[0]).endswith("Abrindo Steam")
     page.history.clear()
     assert store.items() == [] and len(page.history.rows) == 1
+
+
+def test_model_note_says_what_is_wrong_with_the_local_ollama():
+    from mylinux.ask.page import models_note
+
+    url = "http://127.0.0.1:11434"
+    assert "não está instalado" in models_note(url, installed=lambda: False, startable=lambda: True)
+    assert "liga sozinho" in models_note(url, installed=lambda: True, startable=lambda: True)
+    assert "sudo systemctl start ollama" in models_note(url, installed=lambda: True, startable=lambda: False)
+    assert models_note("http://192.0.2.10:11434", installed=lambda: False) == "O Ollama em http://192.0.2.10:11434 não respondeu."

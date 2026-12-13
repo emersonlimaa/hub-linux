@@ -50,7 +50,7 @@ class Item:
 
 @dataclass
 class Settings:
-    store_pc_copies: bool = True
+    store_pc_copies: bool = False
 
     @classmethod
     def load(cls, path: Path | None = None) -> "Settings":
@@ -58,7 +58,7 @@ class Settings:
             data = json.loads((path or settings_path()).read_text(encoding="utf-8"))
         except (OSError, ValueError):
             return cls()
-        return cls(store_pc_copies=bool(data.get("store_pc_copies", True)))
+        return cls(store_pc_copies=bool(data.get("store_pc_copies", False)))
 
     def save(self, path: Path | None = None) -> None:
         _write_json(path or settings_path(), asdict(self))

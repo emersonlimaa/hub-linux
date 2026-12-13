@@ -7,6 +7,7 @@ apps="$data/applications"
 icons="$data/icons/hicolor"
 desktop_id="io.github.emersonlimaa.MyLinux"
 
+systemctl --user stop mylinux.service >/dev/null 2>&1 || true
 pipx uninstall mylinux >/dev/null 2>&1 || true
 rm -rf "$root/build"
 pipx install --system-site-packages "$root"

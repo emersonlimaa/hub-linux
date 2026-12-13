@@ -313,7 +313,8 @@ modelo que você baixou pode ser escolhido.
 
 Quando o endereço é deste PC e o Ollama não responde, o Pedir ao PC só o liga se houver uma unidade **de usuário** do
 systemd para ele (`ollama.service` no `systemctl --user`). Senão, o erro diz para você ligar: `sudo systemctl start
-ollama` (o serviço que o instalador do Ollama cria) ou `ollama serve` num terminal.
+ollama` (o serviço que o instalador do Ollama cria) ou `ollama serve` num terminal. O Hoje não liga o Ollama:
+enquanto ele não responde, a página Hoje e o cartão "Para hoje" do Início mostram um aviso com o que fazer.
 
 **Neste PC:**
 

@@ -15,6 +15,7 @@ from mylinux.design import areas  # noqa: E402
 from mylinux.design.components import Icon, box, button, children, dot, label, set_current, toggle_class  # noqa: E402
 from mylinux.design.style import Visual  # noqa: E402
 from mylinux.features import Feature, find  # noqa: E402
+from mylinux.ui import add_css  # noqa: E402
 
 log = logging.getLogger("mylinux")
 
@@ -24,6 +25,8 @@ NARROW = 1120
 NARROW_CLASS = "narrow"
 BAR_HEIGHT = 60
 BAR_BOTTOM = 16
+TOAST_GAP = 12
+TOASTS_CSS = f"toastoverlay.ml-toasts > toast {{ margin-bottom: {BAR_HEIGHT + BAR_BOTTOM + TOAST_GAP}px; }}"
 CONNECTIVITY_S = 30
 SESSIONS_S = 15
 MAX_SECTION_ICONS = 5
@@ -107,7 +110,8 @@ class Window(Adw.ApplicationWindow):
 
         self.panel = Panel(overlay)
         self.ask_panel = AskPanel(self)
-        self._toasts = Adw.ToastOverlay(child=overlay)
+        add_css(TOASTS_CSS)
+        self._toasts = Adw.ToastOverlay(child=overlay, css_classes=["ml-toasts"])
         self.set_content(self._toasts)
 
         narrow = Adw.Breakpoint.new(Adw.BreakpointCondition.parse(f"max-width: {NARROW - 1}px"))
