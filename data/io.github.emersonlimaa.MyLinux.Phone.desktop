@@ -1,0 +1,11 @@
+[Desktop Entry]
+Type=Application
+Name=Celular
+GenericName=Espelhar o celular
+Comment=Espelha o celular do cabo numa tela separada e deixa o modo Mesa (relógio e mídia) na tela dele
+Exec=mylinux phone
+Icon=phone
+Terminal=false
+Categories=Utility;
+Keywords=celular;espelhar;scrcpy;android;mesa;phone;mirror;
+StartupNotify=false

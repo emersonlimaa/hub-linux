@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<schemalist>
+  <schema id="org.gnome.shell.extensions.mylinux" path="/org/gnome/shell/extensions/mylinux/">
+    <key name="folders" type="s">
+      <default>'[]'</default>
+      <summary>Pastas da dock</summary>
+      <description>JSON: [{"id", "name", "apps": ["x.desktop", ...]}]</description>
+    </key>
+    <key name="widgets" type="s">
+      <default>'[]'</default>
+      <summary>Widgets da área de trabalho</summary>
+      <description>JSON: [{"id", "type", "monitor", "x", "y", "scale", "style": "theme" | "dark" | "light" | "glass" | "transparent", "options"}]</description>
+    </key>
+    <key name="widget-prefs" type="s">
+      <default>'{}'</default>
+      <summary>Preferências gerais dos widgets</summary>
+      <description>JSON: {"locked": bool} (travado: não arrasta na área de trabalho)</description>
+    </key>
+    <key name="palette" type="s">
+      <default>'{}'</default>
+      <summary>Paleta Material 3 do tema</summary>
+      <description>JSON: {"variant", "dark": {"papel": "#rrggbb"}, "light": {...}}</description>
+    </key>
+    <key name="bar" type="s">
+      <default>'{}'</default>
+      <summary>Módulos da barra superior</summary>
+      <description>JSON: {"modules": [{"type", "enabled", "box": "left" | "center" | "right", "options"}]}</description>
+    </key>
+    <key name="corners" type="s">
+      <default>'{}'</default>
+      <summary>Cantos arredondados da tela</summary>
+      <description>JSON: {"enabled": bool, "radius": px, "hideFullscreen": bool}</description>
+    </key>
+    <key name="panel" type="s">
+      <default>'{}'</default>
+      <summary>Estilo da barra superior</summary>
+      <description>JSON: {"style": "default" | "color" | "transparent" | "floating" | "glass", "opacity": 0..1, "color_dark", "color_light"}</description>
+    </key>
+  </schema>
+</schemalist>

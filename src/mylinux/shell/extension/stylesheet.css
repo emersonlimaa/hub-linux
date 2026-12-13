@@ -1,0 +1,632 @@
+.mylinux-folder-menu .popup-menu-content {
+  padding: 12px;
+}
+
+.mylinux-folder-title {
+  font-weight: bold;
+  padding: 0 6px 10px 6px;
+}
+
+.mylinux-folder-app {
+  width: 92px;
+  padding: 8px 4px;
+  border-radius: 12px;
+}
+
+.mylinux-folder-app:hover,
+.mylinux-folder-app:focus {
+  background-color: st-transparentize(-st-accent-color, 0.7);
+}
+
+.mylinux-folder-app:active {
+  background-color: st-transparentize(-st-accent-color, 0.5);
+}
+
+.mylinux-folder-app-label {
+  font-size: 0.85em;
+  text-align: center;
+  padding-top: 6px;
+}
+
+.mylinux-folder-empty {
+  padding: 12px 6px;
+  font-style: italic;
+}
+
+.mylinux-folder-edit {
+  margin-top: 8px;
+  padding: 4px 10px;
+  border-radius: 8px;
+  font-size: 0.85em;
+}
+
+.mylinux-folder-edit:hover,
+.mylinux-folder-edit:focus {
+  background-color: st-transparentize(-st-accent-color, 0.7);
+}
+
+.mylinux-widget {
+  border-radius: 20px;
+  padding: 16px 20px;
+  spacing: 4px;
+}
+
+.mylinux-widget.dark {
+  background-color: rgba(0, 0, 0, 0.45);
+  color: #ffffff;
+}
+
+.mylinux-widget.light {
+  background-color: rgba(255, 255, 255, 0.8);
+  color: #242424;
+}
+
+.mylinux-widget.glass {
+  background-color: rgba(255, 255, 255, 0.1);
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  color: #ffffff;
+}
+
+.mylinux-widget.theme {
+  background-color: rgba(28, 28, 32, 0.88);
+  color: #ffffff;
+}
+
+.mylinux-widget.mylinux-dragging {
+  box-shadow: 0 6px 24px rgba(0, 0, 0, 0.45);
+}
+
+.mylinux-widget.menu {
+  background-color: transparent;
+  padding: 4px 8px;
+}
+
+.mylinux-widget.transparent {
+  background-color: transparent;
+  color: #ffffff;
+  text-shadow: 0 1px 6px rgba(0, 0, 0, 0.7);
+}
+
+.mylinux-clock-time {
+  font-size: 3.6em;
+  font-weight: 300;
+}
+
+.mylinux-clock-date {
+  font-size: 1.1em;
+}
+
+.mylinux-calendar-title {
+  font-weight: bold;
+  font-size: 1.1em;
+  padding-bottom: 6px;
+}
+
+.mylinux-calendar-weekday {
+  font-size: 0.8em;
+  font-weight: bold;
+  text-align: center;
+  padding: 2px 0;
+}
+
+.mylinux-calendar-day {
+  min-width: 2em;
+  padding: 3px 0;
+  text-align: center;
+  border-radius: 99px;
+}
+
+.mylinux-calendar-today {
+  background-color: -st-accent-color;
+  color: -st-accent-fg-color;
+  font-weight: bold;
+}
+
+.mylinux-note {
+  min-width: 12em;
+  max-width: 18em;
+}
+
+.mylinux-note-title {
+  font-weight: bold;
+  font-size: 1.1em;
+}
+
+.mylinux-widget.note-yellow { background-color: rgba(249, 226, 125, 0.95); color: #3b3200; text-shadow: none; }
+.mylinux-widget.note-pink { background-color: rgba(246, 183, 207, 0.95); color: #45122a; text-shadow: none; }
+.mylinux-widget.note-green { background-color: rgba(178, 229, 174, 0.95); color: #133d12; text-shadow: none; }
+.mylinux-widget.note-blue { background-color: rgba(171, 208, 247, 0.95); color: #0d2c4d; text-shadow: none; }
+.mylinux-widget.note-purple { background-color: rgba(210, 190, 245, 0.95); color: #2d1450; text-shadow: none; }
+
+.mylinux-system-row {
+  min-width: 15em;
+  spacing: 4px;
+  padding: 4px 0;
+}
+
+.mylinux-system-value {
+  font-size: 0.9em;
+}
+
+.mylinux-weather-place {
+  font-weight: bold;
+}
+
+.mylinux-weather-line {
+  spacing: 10px;
+}
+
+.mylinux-weather-icon {
+  icon-size: 2.6em;
+}
+
+.mylinux-weather-temp {
+  font-size: 2.6em;
+  font-weight: 300;
+}
+
+.mylinux-weather-summary {
+  font-size: 0.9em;
+}
+
+.mylinux-photo {
+  padding: 8px;
+}
+
+.mylinux-photo-image {
+  border-radius: 14px;
+  background-size: cover;
+}
+
+.mylinux-muted {
+  font-size: 0.9em;
+  font-style: italic;
+}
+
+.mylinux-button {
+  padding: 8px;
+  border-radius: 99px;
+  background-color: rgba(127, 127, 127, 0.2);
+}
+
+.mylinux-button:hover {
+  background-color: rgba(127, 127, 127, 0.35);
+}
+
+.mylinux-button:active {
+  background-color: rgba(127, 127, 127, 0.5);
+}
+
+.mylinux-button-icon {
+  icon-size: 16px;
+}
+
+.mylinux-round {
+  padding: 10px;
+}
+
+.mylinux-pill {
+  padding: 8px 14px;
+}
+
+.mylinux-small {
+  padding: 4px;
+}
+
+.mylinux-big {
+  padding: 14px;
+}
+
+.mylinux-big .mylinux-button-icon {
+  icon-size: 22px;
+}
+
+.mylinux-primary {
+  background-color: -st-accent-color;
+  color: -st-accent-fg-color;
+}
+
+.mylinux-dialog-entry {
+  min-width: 22em;
+}
+
+.mylinux-cookie {
+  spacing: 8px;
+}
+
+.mylinux-daily-weekday {
+  font-size: 2.6em;
+  font-weight: bold;
+}
+
+.mylinux-daily-date {
+  font-size: 1.3em;
+}
+
+.mylinux-daily-time {
+  font-size: 1em;
+  padding-top: 4px;
+}
+
+.mylinux-world-row {
+  spacing: 24px;
+  padding: 4px 0;
+  min-width: 15em;
+}
+
+.mylinux-world-city {
+  font-weight: bold;
+}
+
+.mylinux-world-offset {
+  font-size: 0.85em;
+}
+
+.mylinux-world-time {
+  font-size: 1.8em;
+  font-weight: 300;
+}
+
+.mylinux-tiles {
+  spacing: 14px;
+}
+
+.mylinux-tile {
+  spacing: 4px;
+}
+
+.mylinux-tile-name {
+  font-size: 0.85em;
+}
+
+.mylinux-forecast {
+  spacing: 16px;
+  padding-top: 10px;
+}
+
+.mylinux-forecast-day {
+  spacing: 2px;
+}
+
+.mylinux-forecast-name {
+  font-size: 0.8em;
+  font-weight: bold;
+}
+
+.mylinux-forecast-icon {
+  icon-size: 1.4em;
+}
+
+.mylinux-forecast-temp {
+  font-size: 0.85em;
+}
+
+.mylinux-photo-shaped {
+  background-size: contain;
+}
+
+.mylinux-text-accent .mylinux-text-content {
+  color: -st-accent-color;
+}
+
+.mylinux-user {
+  min-width: 16em;
+}
+
+.mylinux-user-top {
+  spacing: 14px;
+}
+
+.mylinux-user-name {
+  font-weight: bold;
+  font-size: 1.2em;
+}
+
+.mylinux-user-host,
+.mylinux-user-uptime {
+  font-size: 0.85em;
+}
+
+.mylinux-user-buttons {
+  spacing: 10px;
+  padding-top: 12px;
+}
+
+.mylinux-todo {
+  width: 17em;
+}
+
+.mylinux-todo-header {
+  spacing: 8px;
+}
+
+.mylinux-todo-title {
+  font-weight: bold;
+  font-size: 1.1em;
+}
+
+.mylinux-todo-count {
+  font-size: 0.85em;
+}
+
+.mylinux-todo-list {
+  spacing: 6px;
+  padding-top: 8px;
+}
+
+.mylinux-todo-row {
+  spacing: 10px;
+}
+
+.mylinux-todo-row.done .mylinux-todo-text {
+  text-decoration: line-through;
+}
+
+.mylinux-check {
+  width: 20px;
+  height: 20px;
+  border-radius: 99px;
+  border: 2px solid rgba(127, 127, 127, 0.85);
+}
+
+.mylinux-check:hover {
+  background-color: rgba(127, 127, 127, 0.3);
+}
+
+.mylinux-check.checked {
+  border-color: transparent;
+  background-color: -st-accent-color;
+  color: -st-accent-fg-color;
+}
+
+.mylinux-check-icon {
+  icon-size: 12px;
+}
+
+.mylinux-timer {
+  min-width: 12em;
+  spacing: 6px;
+}
+
+.mylinux-timer-mode {
+  font-weight: bold;
+  font-size: 0.9em;
+}
+
+.mylinux-timer-time {
+  font-size: 3em;
+  font-weight: 300;
+}
+
+.mylinux-timer-phase {
+  font-size: 0.9em;
+}
+
+.mylinux-timer-buttons {
+  spacing: 10px;
+  padding-top: 4px;
+}
+
+.mylinux-timer-laps {
+  spacing: 2px;
+  padding-top: 6px;
+}
+
+.mylinux-timer-lap {
+  font-size: 0.85em;
+  font-feature-settings: "tnum";
+}
+
+.mylinux-media {
+  width: 19em;
+}
+
+.mylinux-media-top {
+  spacing: 14px;
+}
+
+.mylinux-media-art {
+  border-radius: 14px;
+  background-color: rgba(127, 127, 127, 0.25);
+  background-size: cover;
+}
+
+.mylinux-media-art-icon {
+  icon-size: 32px;
+}
+
+.mylinux-media-title {
+  font-weight: bold;
+  font-size: 1.1em;
+}
+
+.mylinux-media-artist {
+  font-size: 0.9em;
+}
+
+.mylinux-media-progress {
+  spacing: 4px;
+  padding-top: 12px;
+}
+
+.mylinux-media-time {
+  font-size: 0.8em;
+}
+
+.mylinux-media-controls {
+  spacing: 14px;
+  padding-top: 6px;
+}
+
+.mylinux-media-volume {
+  spacing: 8px;
+  padding-top: 10px;
+}
+
+.mylinux-media-volume-label {
+  min-width: 6.5em;
+  text-align: right;
+}
+
+.mylinux-media-others {
+  spacing: 2px;
+  margin-top: 12px;
+  padding-top: 8px;
+  border-top: 1px solid rgba(127, 127, 127, 0.3);
+}
+
+.mylinux-media-others-title {
+  font-size: 0.8em;
+  font-weight: bold;
+  padding: 0 4px 4px;
+}
+
+.mylinux-media-other {
+  spacing: 10px;
+  padding: 5px 4px;
+  border-radius: 10px;
+}
+
+.mylinux-media-other:hover {
+  background-color: rgba(127, 127, 127, 0.18);
+}
+
+.mylinux-media-art-small {
+  border-radius: 8px;
+}
+
+.mylinux-media-art-icon-small {
+  icon-size: 16px;
+}
+
+.mylinux-media-other-icon {
+  icon-size: 20px;
+}
+
+.mylinux-media-other-title {
+  font-size: 0.9em;
+  font-weight: bold;
+}
+
+.mylinux-media-other-sub {
+  font-size: 0.8em;
+}
+
+.mylinux-lyrics {
+  spacing: 4px;
+  padding-top: 10px;
+}
+
+.mylinux-lyrics-line {
+  font-size: 0.9em;
+  text-align: center;
+}
+
+.mylinux-lyrics-current {
+  font-size: 1.15em;
+  font-weight: bold;
+}
+
+.mylinux-bar-module {
+  spacing: 6px;
+}
+
+.mylinux-bar-label {
+  font-feature-settings: "tnum";
+}
+
+.mylinux-bar-net {
+  min-width: 11em;
+}
+
+.mylinux-bar-popup {
+  padding: 4px;
+}
+
+.mylinux-bar-popup:hover {
+  background-color: transparent;
+}
+
+.mylinux-bar-menu-dim {
+    color: rgba(255, 255, 255, 0.6);
+    font-feature-settings: "tnum";
+    padding-left: 24px;
+}
+
+.mylinux-popover-item { padding: 0; spacing: 0; }
+.mylinux-popover-item:hover, .mylinux-popover-item:focus, .mylinux-popover-item:active { background-color: transparent; }
+.mylinux-popover {
+    width: 380px; spacing: 10px; padding: 12px; color: #eef0f4; border-radius: 18px;
+    background-color: rgba(22, 24, 30, 0.97); border: 1px solid rgba(255, 255, 255, 0.06);
+}
+.mylinux-popover-menu { padding: 0; }
+.mylinux-popover-header { spacing: 12px; padding: 2px; }
+.mylinux-popover-badge { width: 36px; height: 36px; border-radius: 10px; color: #ffffff; background-color: rgba(255, 255, 255, 0.06); }
+.mylinux-popover-title { font-weight: 700; font-size: 1.15em; color: #ffffff; }
+.mylinux-popover-subtitle { font-size: 0.85em; color: rgba(255, 255, 255, 0.55); }
+.mylinux-popover-round { border-radius: 99px; padding: 8px; color: #ffffff; background-color: rgba(255, 255, 255, 0.06); transition-duration: 120ms; }
+.mylinux-popover-round:hover, .mylinux-popover-round:focus { background-color: rgba(255, 255, 255, 0.12); }
+.mylinux-popover-round.large { padding: 10px; margin: 0 14px; background-color: rgba(255, 255, 255, 0.08); }
+.mylinux-popover-error { color: #ff9a8f; font-size: 0.88em; padding: 0 4px; }
+
+.mylinux-smarthome-climate {
+    border-radius: 14px; padding: 14px; spacing: 12px;
+    background-color: rgba(255, 255, 255, 0.04); border: 1px solid rgba(255, 255, 255, 0.06);
+}
+.mylinux-smarthome-climate.on { background-color: rgba(255, 255, 255, 0.06); border-color: rgba(255, 255, 255, 0.1); }
+.mylinux-smarthome-climate-header { spacing: 11px; }
+.mylinux-smarthome-climate-icon { width: 34px; height: 34px; border-radius: 10px; color: rgba(255, 255, 255, 0.6); background-color: rgba(255, 255, 255, 0.06); }
+.mylinux-smarthome-climate.on .mylinux-smarthome-climate-icon { color: -st-accent-fg-color; background-color: -st-accent-color; }
+.mylinux-popover-name { font-weight: 600; color: #ffffff; }
+.mylinux-popover-detail { font-size: 0.8em; color: rgba(255, 255, 255, 0.55); }
+.mylinux-smarthome-power { border-radius: 99px; padding: 9px; color: #ffffff; background-color: rgba(255, 255, 255, 0.08); transition-duration: 120ms; }
+.mylinux-smarthome-power:hover { background-color: rgba(255, 255, 255, 0.14); }
+.mylinux-smarthome-power:checked { color: -st-accent-fg-color; background-color: -st-accent-color; }
+.mylinux-smarthome-climate-center { padding: 2px 0 4px; }
+.mylinux-smarthome-degrees { color: #ffffff; font-size: 2.6em; font-weight: 300; font-feature-settings: "tnum"; min-width: 104px; text-align: center; }
+.mylinux-popover-group { spacing: 6px; }
+.mylinux-smarthome-mode-title { spacing: 6px; font-size: 0.72em; font-weight: 600; color: rgba(255, 255, 255, 0.5); }
+.mylinux-popover-pill {
+    border-radius: 8px; padding: 6px 4px; font-size: 0.86em; color: rgba(255, 255, 255, 0.78);
+    background-color: rgba(255, 255, 255, 0.05); transition-duration: 120ms;
+}
+.mylinux-popover-pill:hover, .mylinux-popover-pill:focus { background-color: rgba(255, 255, 255, 0.1); }
+.mylinux-popover-pill:checked { color: #ffffff; font-weight: 600; background-color: rgba(255, 255, 255, 0.15); }
+
+.mylinux-smarthome-grid { padding-top: 2px; }
+.mylinux-popover-tile {
+    border-radius: 14px; padding: 12px; min-height: 84px; color: #ffffff;
+    background-color: rgba(255, 255, 255, 0.04); border: 1px solid rgba(255, 255, 255, 0.05); transition-duration: 150ms;
+}
+.mylinux-popover-tile:hover { background-color: rgba(255, 255, 255, 0.07); }
+.mylinux-popover-tile:focus { border-color: rgba(255, 255, 255, 0.3); }
+.mylinux-popover-tile.on { background-color: rgba(255, 255, 255, 0.08); border-color: rgba(255, 255, 255, 0.1); }
+.mylinux-popover-tile .mylinux-popover-name { margin-top: 10px; }
+.mylinux-smarthome-tile-icon { width: 30px; height: 30px; border-radius: 9px; color: rgba(255, 255, 255, 0.6); background-color: rgba(255, 255, 255, 0.06); }
+.mylinux-popover-tile.on .mylinux-smarthome-tile-icon { color: -st-accent-fg-color; background-color: -st-accent-color; }
+.mylinux-smarthome-dot { width: 8px; height: 8px; border-radius: 4px; }
+.mylinux-smarthome-dot-button { padding: 4px; border-radius: 99px; border: 1px solid rgba(255, 255, 255, 0.22); }
+.mylinux-smarthome-dot-button:hover, .mylinux-smarthome-dot-button:focus { border-color: rgba(255, 255, 255, 0.6); }
+.mylinux-smarthome-dot-button .mylinux-smarthome-dot { width: 10px; height: 10px; border-radius: 5px; background-color: rgba(255, 255, 255, 0.25); }
+.mylinux-smarthome-palette { spacing: 6px; margin-top: 10px; }
+.mylinux-smarthome-palette-row { spacing: 6px; }
+.mylinux-smarthome-swatch { width: 16px; height: 16px; border-radius: 8px; border: 1px solid rgba(255, 255, 255, 0.2); }
+.mylinux-smarthome-swatch:hover, .mylinux-smarthome-swatch:focus { border-color: rgba(255, 255, 255, 0.7); }
+.mylinux-smarthome-swatch.chosen { border: 2px solid #ffffff; }
+.mylinux-popover-slider {
+    margin-top: 8px; height: 16px; color: #ffffff;
+    -barlevel-height: 3px; -slider-handle-radius: 6px;
+    -barlevel-background-color: rgba(255, 255, 255, 0.14); -barlevel-active-background-color: -st-accent-color;
+}
+.mylinux-smarthome-unresponsive { font-size: 0.8em; color: rgba(255, 255, 255, 0.4); padding: 0 4px; }
+
+.mylinux-today-title { font-weight: 700; }
+.mylinux-today-item { spacing: 10px; max-width: 420px; }
+.mylinux-today-text { font-size: 0.95em; }
+.mylinux-today-source { font-size: 0.8em; color: rgba(127, 127, 127, 0.95); }
+
+.mylinux-phone-body { spacing: 10px; }
+.mylinux-phone-row { spacing: 10px; padding: 0 2px; }
+.mylinux-phone-icon { color: rgba(255, 255, 255, 0.7); }
+.mylinux-phone-music { min-height: 0; spacing: 2px; }
+.mylinux-phone-controls { spacing: 4px; padding-top: 8px; }

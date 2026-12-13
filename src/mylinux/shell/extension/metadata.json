@@ -1,0 +1,12 @@
+{
+  "uuid": "mylinux@emersonlimaa.github.io",
+  "name": "MyLinux",
+  "description": "A parte do MyLinux que roda no GNOME Shell: pastas na dock, widgets na área de trabalho, fundo vivo, módulos e estilo da barra superior (jogos da Steam, casa inteligente e celular) e a área de transferência com o celular. Configure pelo app MyLinux.",
+  "shell-version": [
+    "50"
+  ],
+  "settings-schema": "org.gnome.shell.extensions.mylinux",
+  "url": "https://github.com/emersonlimaa/hub-linux",
+  "version": 17,
+  "mylinux-loader": 1
+}

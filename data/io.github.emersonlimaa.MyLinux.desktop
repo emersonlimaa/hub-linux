@@ -1,0 +1,33 @@
+[Desktop Entry]
+Type=Application
+Name=MyLinux
+GenericName=Central do PC e da casa
+Comment=O PC, a casa, os servidores e o visual do GNOME numa central
+Exec=mylinux gui
+Icon=mylinux
+Terminal=false
+Categories=GNOME;GTK;Settings;DesktopSettings;
+Keywords=mylinux;casa;servidores;tema;theme;cores;cor;destaque;accent;papel de parede;wallpaper;monitor;mural;gnome;aura;fundo vivo;papel de parede animado;smarthome;
+StartupNotify=true
+StartupWMClass=io.github.emersonlimaa.MyLinux
+Actions=today;dock;downloads;smarthome;aura;
+
+[Desktop Action today]
+Name=O que fazer hoje
+Exec=mylinux gui today
+
+[Desktop Action dock]
+Name=Pastas da dock
+Exec=mylinux gui dock
+
+[Desktop Action downloads]
+Name=Downloads
+Exec=mylinux gui downloads
+
+[Desktop Action smarthome]
+Name=Casa
+Exec=mylinux gui smarthome
+
+[Desktop Action aura]
+Name=Fundo vivo (Aura)
+Exec=mylinux gui aura

@@ -1,0 +1,11 @@
+{
+  "name": "mylinux-matter-bridge",
+  "private": true,
+  "type": "module",
+  "description": "MyLinux Matter bridge: the PC as an Alexa device on the home network",
+  "license": "MIT",
+  "engines": { "node": ">=20" },
+  "dependencies": {
+    "@matter/main": "0.18.0"
+  }
+}

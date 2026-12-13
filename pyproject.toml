@@ -1,0 +1,33 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "mylinux"
+version = "1.0.0"
+description = "A GNOME desktop hub for Ubuntu: themes, colors, top bar modules, dock folders, desktop widgets, wallpapers per monitor, smart home and a remote control app"
+readme = "README.md"
+requires-python = ">=3.10"
+license = { text = "MIT" }
+authors = [{ name = "Emerson Lima" }]
+dependencies = ["Pillow>=10", "PyGObject>=3.42", "cryptography>=41"]
+
+[project.optional-dependencies]
+tuya = ["tinytuya>=1.13"]
+
+[project.scripts]
+mylinux = "mylinux.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.setuptools.package-data]
+"mylinux.shell" = ["extension/*.js", "extension/aura/*.js", "extension/bar/*.js", "extension/desk/*.js", "extension/*.json", "extension/*.css", "extension/schemas/*.xml", "extension/icons/*.svg"]
+"mylinux.looks" = ["previews/*.jpg"]
+"mylinux.aura" = ["shaders/*.glsl", "shaders/*.jpg", "shaders/*.json", "data/*"]
+"mylinux.design" = ["fonts/*.ttf", "fonts/*.txt"]
+"mylinux.alexa_bridge" = ["bridge/bridge.mjs", "bridge/test-controller.mjs", "bridge/package.json", "bridge/package-lock.json"]
+
+[tool.pytest.ini_options]
+pythonpath = ["src"]
+testpaths = ["tests"]

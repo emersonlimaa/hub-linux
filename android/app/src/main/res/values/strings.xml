@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">MyLinux</string>
+    <string name="hands_name">Mãos do MyLinux</string>
+    <string name="hands_description">Deixa o MyLinux no PC usar este celular quando você pede: ele lê a tela, toca e escreve. Só o PC ligado pelo cabo manda.</string>
+</resources>
